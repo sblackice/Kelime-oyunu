@@ -47,13 +47,16 @@ sleep 2
 shot 06-geri-tusu-sonrasi
 check "reklam denemesinden sonra uygulama çalışıyor" alive
 
-# Bölümü bitir, sonraki bölüme geçerken tam ekran (geçiş) reklamı dene.
+# Bölümü bitir (her kelimeden sonra harf animasyonunun bitmesi beklenir; yavaş emülatörde
+# sabit aralıkla yazmak kelimelerin oyun "meşgul"ken gönderilip yok sayılmasına yol açıyordu),
+# sonraki bölüme geçerken tam ekran (geçiş) reklamı dene.
 # Önceki adımda pencere açık kaldıysa (ör. ödüllü reklam yüklenemediyse) önce kapat; yukarıdaki
 # KA-GERI satırları geri tuşunun ne yaptığını ayrıca kaydeder.
 js "if(!document.querySelector('#modal').hidden){console.log('KA-UYARI pencere hâlâ açıktı, kapatılıyor');document.querySelector('#modal [data-close]')&&document.querySelector('#modal [data-close]').click()}"
 sleep 2
-js "(function(){var w=__kelimeAvi.level().words.map(function(x){return x.w}),i=0;(function next(){if(i>=w.length)return;Array.from(w[i++]).forEach(function(c){document.dispatchEvent(new KeyboardEvent('keydown',{key:c}))});document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));setTimeout(next,1200)})()})();"
-sleep 14
+js "(function(){var w=__kelimeAvi.level().words.map(function(x){return x.w}),i=0,t=0;function bos(){return !document.querySelector('.flyer')&&__kelimeAvi.screen()==='game'}(function next(){if(i>=w.length||++t>200)return;if(!bos())return setTimeout(next,250);var s=__kelimeAvi.state();if(s.cur&&s.cur.found.indexOf(w[i])>=0){i++;return setTimeout(next,250)}Array.from(w[i]).forEach(function(c){document.dispatchEvent(new KeyboardEvent('keydown',{key:c}))});document.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));setTimeout(next,600)})()})();"
+for k in $(seq 1 30); do sleep 2; adb logcat -d | grep -aq "KA-BITTI" && break; js "if(__kelimeAvi.screen()==='complete')console.log('KA-BITTI')"; done
+sleep 3
 shot 07-tebrikler
 js "__kelimeAvi.ads.testClock(200000); console.log('KA-GECIS ekran=' + __kelimeAvi.screen() + ' tamamlanan=' + __kelimeAvi.state().completed); document.querySelector('#btn-next').click();"
 sleep 8
