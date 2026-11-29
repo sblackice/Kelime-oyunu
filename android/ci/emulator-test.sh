@@ -24,6 +24,8 @@ check "uygulama açıldı ve çalışıyor" alive
 js "localStorage.setItem('kelime-avi:v1', JSON.stringify({v:1,level:7,completed:6,gems:0,tut:{first:true,hintShown:true,hintGiven:true,shuffle:true},cards:[],daily:{day:(function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(),streak:1}})); location.reload();"
 sleep 15
 shot 02-ana-ekran-reklam-seridi
+js "console.log('KA-SURUM ' + __kelimeAvi.version + ' ' + document.querySelector('#home-ver').textContent);"
+sleep 2
 js "console.log('KA-DURUM ' + JSON.stringify({ekran: __kelimeAvi.screen(), bolum: __kelimeAvi.state().level, reklamAcik: __kelimeAvi.ads.enabled, bolumSayisi: LEVELS.length, en: innerWidth, boy: innerHeight}));"
 sleep 2
 js "document.querySelector('#btn-play').click();"
@@ -70,6 +72,12 @@ check "geçiş reklamı denemesinden sonra uygulama çalışıyor" alive
 
 adb logcat -d > "$OUT/logcat.txt"
 grep -aE "KA-[A-Z-]+ |KelimeAviAds" "$OUT/logcat.txt" | sed 's/^/  günlük: /' | tail -30
+if [ -n "${SURUM:-}" ]; then
+  ANDROID_SURUM=$(adb shell dumpsys package "$PKG" | grep -m1 -o 'versionName=[^ ]*' | cut -d= -f2 | tr -d '\r')
+  echo "  bilgi: Android sürüm adı=$ANDROID_SURUM, beklenen=$SURUM"
+  check "Android uygulama bilgisinde sürüm $SURUM" "[ '$ANDROID_SURUM' = '$SURUM' ]"
+  check "oyunun ana ekranında sürüm $SURUM yazıyor" "grep -aq 'KA-SURUM $SURUM sürüm $SURUM' '$OUT/logcat.txt'"
+fi
 check "çökme (FATAL EXCEPTION) yok" "! grep -a -A3 'FATAL EXCEPTION' '$OUT/logcat.txt' | grep -q '$PKG'"
 check "oyun durumu okundu (7. bölüm, reklam köprüsü açık)" "grep -aq 'KA-DURUM.*\"bolum\":7,\"reklamAcik\":true' '$OUT/logcat.txt'"
 check "geri tuşu açık pencereyi kapattı" "grep -aq \"KA-GERI-SONRA modal=false\" '$OUT/logcat.txt'"

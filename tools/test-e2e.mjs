@@ -145,6 +145,8 @@ async function finishComplete(page, expect) {
   check(await page.evaluate(() => window.__kelimeAvi.back()) === true && await page.isHidden('#modal'), 'geri tuşu açık pencereyi kapatıyor');
   check(await page.evaluate(() => window.__kelimeAvi.back()) === false, 'ana sayfada geri tuşu uygulamadan çıkışa izin veriyor');
   check((await page.textContent('#home-count')) === '0', 'yolculuk sayacı 0');
+  const ver = await page.evaluate(() => window.__kelimeAvi.version);
+  check(/^\d+\.\d+\.\d+$/.test(ver) && (await page.textContent('#home-ver')) === 'sürüm ' + ver, `ana ekranda sürüm numarası yazıyor (sürüm ${ver})`);
   check((await st(page)).gems === 200, 'başlangıç elması 200');
 
   console.log('Bölüm 1 (eğitim)');

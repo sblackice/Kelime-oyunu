@@ -41,7 +41,11 @@ const fontCss = [
   face('Nunito', 'nunito-latin-wght-normal.woff2', '200 1000', LATIN),
 ].join('\n');
 const favicon = 'data:image/svg+xml;base64,' + readFileSync(join(ROOT, 'src', 'icon.svg')).toString('base64');
-const script = `<script>\n${scenesJs}\n${levels}\n${game}\n</script>`;
+// Sürüm: GitHub derlemesinde KELIMEAVI_SURUM (ör. 1.0.12) verilir; yerelde package.json sürümü kullanılır.
+const SURUM = process.env.KELIMEAVI_SURUM || JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+if (!/^\d+\.\d+\.\d+$/.test(SURUM)) throw new Error('Geçersiz sürüm: ' + SURUM);
+const surumJs = `window.KELIMEAVI_SURUM = ${JSON.stringify(SURUM)};`;
+const script = `<script>\n${surumJs}\n${scenesJs}\n${levels}\n${game}\n</script>`;
 
 const standalone = `<!doctype html>
 <html lang="tr">
@@ -77,5 +81,6 @@ ${script}
 mkdirSync(join(ROOT, 'dist'), { recursive: true });
 writeFileSync(join(ROOT, 'dist', 'kelime-avi.html'), standalone);
 writeFileSync(join(ROOT, 'dist', 'kelime-avi-artifact.html'), artifact);
+console.log(`sürüm ${SURUM}`);
 console.log(`dist/kelime-avi.html           ${(standalone.length / 1024).toFixed(0)} KB`);
 console.log(`dist/kelime-avi-artifact.html  ${(artifact.length / 1024).toFixed(0)} KB`);

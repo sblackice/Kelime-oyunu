@@ -19,6 +19,14 @@ jobs:
         with:
           node-version: 20
 
+      # Sürüm numarası: package.json'daki ilk iki sayı + GitHub'daki derleme numarası (her güncellemede 1 artar)
+      - name: Sürüm numarasını belirle
+        run: |
+          ANA=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
+          echo "SURUM=$ANA.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "KELIMEAVI_SURUM=$ANA.${{ github.run_number }}" >> "$GITHUB_ENV"
+          echo "Sürüm: $ANA.${{ github.run_number }}  (sürüm kodu ${{ github.run_number }})"
+
       - name: Oyunu derle
         run: |
           node tools/generate-levels.mjs --quiet
@@ -36,8 +44,9 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease assembleDebug bundleRelease -PversionCode=${{ github.run_number }}
+          ./gradlew --no-daemon assembleRelease assembleDebug bundleRelease -PversionCode=${{ github.run_number }} -PversionName=$SURUM
           cp app/build/outputs/apk/release/app-release.apk ../kelime-avi.apk
+          cp ../kelime-avi.apk "../kelime-avi-$SURUM.apk"
           cp app/build/outputs/apk/debug/app-debug.apk ../kelime-avi-debug.apk
           ls -la ../*.apk app/build/outputs/bundle/release/
 
@@ -80,8 +89,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kelime-avi-apk
-          path: kelime-avi.apk
+          name: kelime-avi-${{ env.SURUM }}
+          path: kelime-avi-${{ env.SURUM }}.apk
 
       # Uygulamayı gerçek bir Android emülatöründe aç: çökmediğini doğrula, ekran görüntüsü al
       - name: Emülatör hızlandırmayı (KVM) aç
@@ -117,12 +126,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" kelime-avi.apk emulator-ekranlar.zip \
+          TAG="v$SURUM"
+          gh release create "$TAG" kelime-avi.apk "kelime-avi-$SURUM.apk" emulator-ekranlar.zip \
             --target "${{ github.sha }}" \
             --title "Kelime Avı $TAG" \
             --latest \
-            --notes "Kelime Avı: Anadolu Yolculuğu – Android için test sürümü (240 bölüm, 4 seviye, 12 durak). Reklamlar Google'ın DENEME reklamlarıdır. Kurulum: kelime-avi.apk dosyasını indir, aç ve 'Bilinmeyen uygulamaları yükle' iznini bu kez ver. emulator-ekranlar.zip: uygulamanın Android emülatöründe otomatik denenirken alınan ekran görüntüleri."
+            --notes "Kelime Avı: Anadolu Yolculuğu – sürüm $SURUM (sürüm kodu ${{ github.run_number }}). Android için test sürümü (240 bölüm, 4 seviye, 12 durak). Reklamlar Google'ın DENEME reklamlarıdır. kelime-avi-$SURUM.apk ile kelime-avi.apk aynı dosyadır; ikincisinin adı hiç değişmez, böylece 'en son sürüm' bağlantısı hep çalışır. Kurulum: APK dosyasını indir, aç ve 'Bilinmeyen uygulamaları yükle' iznini bu kez ver. emulator-ekranlar.zip: uygulamanın Android emülatöründe otomatik denenirken alınan ekran görüntüleri."
 
   # Kaynak ZIP'i: imza anahtarı olmadan, boş bir klasörden derlenebiliyor mu?
   kaynak-zip:

@@ -15,6 +15,8 @@ Oyun mantığı **Words of Wonders (WOW) – Kelime Oyunu** uygulamasıyla aynı
 
 **[kelime-avi.apk dosyasını indir](https://github.com/sblackice/Kelime-oyunu/releases/latest/download/kelime-avi.apk)** · [Tüm sürümler](https://github.com/sblackice/Kelime-oyunu/releases)
 
+**Sürüm numarası:** Her güncellemede GitHub yeni bir sürüm üretir: `1.0.<derleme numarası>` (ör. `1.0.9`). Bu numara APK dosyasının adında (`kelime-avi-1.0.9.apk`), sürümler sayfasında, telefonun uygulama bilgisinde ve oyunun ana ekranının sağ alt köşesinde görünür. Yukarıdaki bağlantı hep en son sürümü indirir. İlk iki sayı `package.json` dosyasındaki sürümden gelir (büyük bir güncellemede `1.1.0` yapılırsa `1.1.<numara>` olur).
+
 APK her güncellemede GitHub Actions tarafından otomatik derlenir ve bir Android emülatöründe açılıp denenir (`.github/workflows/android.yml`, `android/ci/emulator-test.sh`). Bu bir test sürümüdür: test imza anahtarıyla imzalanmıştır ve Google'ın **deneme** reklamlarını gösterir. Google Play için ayrı, gizli bir anahtar ve kendi AdMob kimliklerin gerekir.
 
 ## Nasıl oynanır?

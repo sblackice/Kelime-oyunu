@@ -21,7 +21,7 @@
   const INTER_MIN_GAP = 120e3; // iki tam ekran reklam arasında en az 2 dakika
   const STORE_KEY = 'kelime-avi:v1';
   const DAILY_GEMS = [20, 30, 40, 50, 60, 80, 150]; // günlük ödül: üst üste girilen 1.–7. gün
-  const VERSION = '1.0';
+  const VERSION = window.KELIMEAVI_SURUM || '1.0.0'; // derleme sırasında yazılır (ör. 1.0.12)
   // Gizlilik politikası (Google Play'deki adresle aynı olmalı). GitHub Pages açılınca bu adreste yayınlanır.
   const PRIVACY_URL = 'https://sblackice.github.io/Kelime-oyunu/gizlilik.html';
 
@@ -307,6 +307,7 @@
     shownGems = S.gems;
     updateGems(false);
     $('#home-count').textContent = String(S.completed);
+    $('#home-ver').textContent = 'sürüm ' + VERSION;
     $('#btn-play').textContent = S.level <= LEVELS.length ? `BÖLÜM ${S.level}` : 'BAŞTAN OYNA';
     const loc = locOf(S.level);
     const tier = tierOfLoc(loc);
@@ -1219,5 +1220,5 @@
   }
 
   // Android katmanı ve testler için küçük bir pencere (oyun mantığını değiştirmez)
-  window.__kelimeAvi = { state: () => S, level: () => L, screen: () => screen, back, ads: Ads, today };
+  window.__kelimeAvi = { state: () => S, level: () => L, screen: () => screen, back, ads: Ads, today, version: VERSION };
 })();

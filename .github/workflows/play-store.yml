@@ -44,6 +44,15 @@ jobs:
         with:
           node-version: 20
 
+      - name: Sürüm numarasını belirle
+        run: |
+          ANA=$(node -p "require('./package.json').version.split('.').slice(0, 2).join('.')")
+          # Play sürüm kodu: GitHub'daki test APK'larının numaralarıyla karışmasın diye 1000'den başlar
+          CODE=$((1000 + ${{ github.run_number }}))
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          echo "SURUM=$ANA.$CODE" >> "$GITHUB_ENV"
+          echo "KELIMEAVI_SURUM=$ANA.$CODE" >> "$GITHUB_ENV"
+
       - name: Oyunu derle
         run: |
           node tools/generate-levels.mjs --quiet
@@ -72,13 +81,10 @@ jobs:
           KELIMEAVI_KEY_ALIAS: ${{ secrets.PLAY_UPLOAD_KEY_ALIAS }}
           KELIMEAVI_KEY_PASSWORD: ${{ secrets.PLAY_UPLOAD_KEY_PASSWORD }}
         run: |
-          VERSION=$(node -p "require('../package.json').version")
-          # Play sürüm kodu: GitHub'daki test APK'larının numaralarıyla karışmasın diye 1000'den başlar
-          CODE=$((1000 + ${{ github.run_number }}))
           chmod +x gradlew
-          ./gradlew --no-daemon bundleRelease -PversionCode=$CODE -PversionName=$VERSION
-          cp app/build/outputs/bundle/release/app-release.aab "../kelime-avi-$VERSION-$CODE.aab"
-          echo "Sürüm adı: $VERSION   Sürüm kodu: $CODE"
+          ./gradlew --no-daemon bundleRelease -PversionCode=$CODE -PversionName=$SURUM
+          cp app/build/outputs/bundle/release/app-release.aab "../kelime-avi-$SURUM.aab"
+          echo "Sürüm adı: $SURUM   Sürüm kodu: $CODE"
 
       - name: İmzayı denetle (test anahtarı OLMAMALI)
         run: |
