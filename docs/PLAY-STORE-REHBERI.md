@@ -1,5 +1,7 @@
 # Kelime Avı: Anadolu Yolculuğu – Reklam ve Google Play Rehberi
 
+> **Yükleme adımları için yeni belge:** [`PLAY-STORE-YUKLEME.md`](PLAY-STORE-YUKLEME.md) (anahtar, AAB, Play Console formları, kapalı test). Bu belge reklam düzenini ve AdMob kurulumunu anlatır.
+
 Bu belge, oyunu Google Play'e koyup reklam geliri almak için **senin** yapman gerekenleri sırasıyla anlatır.
 Kodun içindeki reklam altyapısı hazırdır; eksik olan şeyler yalnızca senin hesabınla yapılabilecek adımlardır.
 

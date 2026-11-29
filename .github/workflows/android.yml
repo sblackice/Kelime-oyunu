@@ -41,6 +41,35 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk ../kelime-avi-debug.apk
           ls -la ../*.apk app/build/outputs/bundle/release/
 
+      # Google Play ayarlarının denetimi (gerçek anahtar olmadan): test anahtarını "yükleme anahtarı" gibi verir
+      - name: Play ayarları – deneme reklam kimlikleri derlemeyi durdurmalı
+        working-directory: android
+        env:
+          KELIMEAVI_KEYSTORE: app/kelime-avi-test.keystore
+          KELIMEAVI_KEYSTORE_PASSWORD: kelimeavi-test
+          KELIMEAVI_KEY_ALIAS: kelimeavi
+          KELIMEAVI_KEY_PASSWORD: kelimeavi-test
+        run: |
+          if ./gradlew --no-daemon -q bundleRelease -PversionCode=1 > play-deneme.txt 2>&1; then
+            echo "::error::Deneme reklam kimlikleriyle Play sürümü derlendi; koruma çalışmıyor."; exit 1
+          fi
+          grep -q "DENEME reklam kimlikleri" play-deneme.txt && echo "Koruma çalışıyor: derleme durduruldu."
+
+      - name: Play ayarları – reklamsız yayın anahtarıyla AAB üretilebilmeli
+        working-directory: android
+        env:
+          KELIMEAVI_KEYSTORE: app/kelime-avi-test.keystore
+          KELIMEAVI_KEYSTORE_PASSWORD: kelimeavi-test
+          KELIMEAVI_KEY_ALIAS: kelimeavi
+          KELIMEAVI_KEY_PASSWORD: kelimeavi-test
+        run: |
+          cp ads.properties ads.properties.yedek
+          sed -i 's/^adsEnabled=true/adsEnabled=false/' ads.properties
+          ./gradlew --no-daemon bundleRelease -PversionCode=1001 -PversionName=1.0.0
+          mv ads.properties.yedek ads.properties
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q "jar verified"
+          rm -rf app/build/outputs/bundle
+
       # Yeni APK eski sürümün üzerine kurulabilsin: imza her zaman aynı test anahtarı olmalı
       - name: İmzayı denetle
         run: |
@@ -87,7 +116,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v0.3.${{ github.run_number }}"
+          TAG="v1.0.${{ github.run_number }}"
           gh release create "$TAG" kelime-avi.apk emulator-ekranlar.zip \
             --target "${{ github.sha }}" \
             --title "Kelime Avı $TAG" \

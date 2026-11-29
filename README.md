@@ -3,11 +3,12 @@
 Türkiye'nin tarihî yerlerinde geçen, harfleri birleştirerek kelime bulduğun bir bulmaca oyunu.
 Oyun mantığı **Words of Wonders (WOW) – Kelime Oyunu** uygulamasıyla aynıdır. Ad, logo, renkler, çizimler, sesler, kelimeler ve bölümler bu projeye özgüdür.
 
-- **Sürüm:** 0.3
+- **Sürüm:** 1.0 (Google Play'e hazırlanıyor)
 - **Bölüm sayısı:** 240 bölüm, 12 durak (her durakta 20 bölüm), 4 seviye
 - **Seviyeler:** Çırak (3–4 harf) · Kalfa (5 harf) · Usta (6 harf) · Üstat (7 harf)
 - **Duraklar:** Kapadokya · Efes Antik Kenti · Ayasofya · Pamukkale · Nemrut Dağı · Galata Kulesi · Sümela Manastırı · Göbeklitepe · Truva · Bodrum Kalesi · Safranbolu Evleri · İshak Paşa Sarayı
 - **Ana ekran:** Kız Kulesi
+- **Google Play'e yükleme (adım adım):** [`docs/PLAY-STORE-YUKLEME.md`](docs/PLAY-STORE-YUKLEME.md)
 - **Reklam ve Google Play:** [`docs/PLAY-STORE-REHBERI.md`](docs/PLAY-STORE-REHBERI.md) · mağaza metinleri: [`docs/MAGAZA-METINLERI.md`](docs/MAGAZA-METINLERI.md) · mağaza görselleri: `store/`
 
 ## İndir (Android)

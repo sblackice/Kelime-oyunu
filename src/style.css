@@ -303,6 +303,7 @@ button.pill { border: 0; padding-right: 5px; }
 .confirm { margin-top: 6px; padding: 14px; border-radius: 16px; background: #fde9e4; }
 .confirm p { color: #7a2a1d; margin-bottom: 10px; }
 .small { font: 700 13px/1.4 var(--font-body); color: var(--muted); margin-top: 14px; }
+.sheet .link { display: inline-block; margin-top: 12px; padding: 12px 8px; font: 800 15px/1 var(--font-body); color: var(--cini); }
 
 .post-card {
   width: 190px; aspect-ratio: 3 / 4; max-width: 100%; margin: 6px auto 14px; border-radius: 14px;

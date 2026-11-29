@@ -79,6 +79,8 @@ node tools/test-e2e.mjs        # 240 bölümü tarayıcıda baştan sona oynar (
 node tools/build-store.mjs     # mağaza görsellerini yeniden üretir → store/
 ```
 
+**Google Play paketi:** `.github/workflows/play-store.yml` iş akışı, GitHub'a eklenen gizli yükleme anahtarıyla imzalı `.aab` dosyasını üretir (elle başlatılır). Adımlar: `docs/PLAY-STORE-YUKLEME.md`.
+
 GitHub'a gönderilen her değişiklikte `.github/workflows/android.yml` APK'yı derler, Android emülatöründe dener (`android/ci/emulator-test.sh`) ve sürümler sayfasına ekler. Bu akış GitHub deposundaki test anahtarını kullanır. Bu ZIP'ten yeni bir depo açarsan anahtar olmayacağı için her derleme farklı bir hata ayıklama anahtarıyla imzalanır.
 
 ## 5. Sık yapılan değişiklikler

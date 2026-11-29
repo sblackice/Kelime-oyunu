@@ -1,5 +1,6 @@
 package com.kelimeavi.oyun;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -89,7 +90,16 @@ public class MainActivity extends ComponentActivity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
-                return !"appassets.androidplatform.net".equals(u.getHost());
+                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                // Oyunun dışındaki bağlantılar (ör. gizlilik politikası) yalnızca kullanıcı dokununca, telefonun tarayıcısında açılır
+                if ("https".equals(u.getScheme()) && request.hasGesture()) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (ActivityNotFoundException ignored) {
+                        // tarayıcı yok: yok say
+                    }
+                }
+                return true;
             }
 
             @Override

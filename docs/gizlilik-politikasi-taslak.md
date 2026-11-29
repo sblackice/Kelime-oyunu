@@ -1,3 +1,5 @@
+> **Güncel ve yayına hazır sürüm:** [`gizlilik.html`](gizlilik.html). Bu dosya eski taslaktır.
+
 # Kelime Avı: Anadolu Yolculuğu – Gizlilik Politikası (TASLAK)
 
 > **Bu bir taslaktır, hukuki tavsiye değildir.** Yayınlamadan önce köşeli parantezli yerleri doldur

@@ -21,7 +21,9 @@
   const INTER_MIN_GAP = 120e3; // iki tam ekran reklam arasında en az 2 dakika
   const STORE_KEY = 'kelime-avi:v1';
   const DAILY_GEMS = [20, 30, 40, 50, 60, 80, 150]; // günlük ödül: üst üste girilen 1.–7. gün
-  const VERSION = '0.3';
+  const VERSION = '1.0';
+  // Gizlilik politikası (Google Play'deki adresle aynı olmalı). GitHub Pages açılınca bu adreste yayınlanır.
+  const PRIVACY_URL = 'https://sblackice.github.io/Kelime-oyunu/gizlilik.html';
 
   // ---------- yardımcılar ----------
   const $ = (s, el = document) => el.querySelector(s);
@@ -1111,6 +1113,7 @@
            <div class="row"><button class="btn-plain" id="set-cancel">Vazgeç</button><button class="btn-danger" id="set-do-reset">Sıfırla</button></div></div>
        </div>
        ${Ads.privacyRequired() ? '<button class="btn-plain" id="set-privacy" style="margin-top:10px">Reklam gizlilik ayarları</button>' : ''}
+       ${PRIVACY_URL ? `<a class="link" href="${PRIVACY_URL}" target="_blank" rel="noopener">Gizlilik politikası</a>` : ''}
        <div class="small">Kelime Avı: Anadolu Yolculuğu · sürüm ${VERSION} · ${LEVELS.length} bölüm<br>Kelimeler, bölümler ve çizimler bu oyuna özgüdür.</div>`,
       (m) => {
         $('#set-sound', m).addEventListener('click', (e) => { S.sound = !S.sound; e.currentTarget.setAttribute('aria-checked', String(S.sound)); save(); if (S.sound) Sound.click(); });

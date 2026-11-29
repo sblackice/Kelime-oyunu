@@ -14,8 +14,9 @@ android {
         applicationId 'com.kelimeavi.oyun'
         minSdk 26
         targetSdk 36          // Google Play şartı (31 Ağustos 2026'dan beri): Android 16 / API 36
+        // versionCode her Google Play yüklemesinde bir öncekinden büyük olmalı (GitHub'da çalıştırma numarasından gelir)
         versionCode((project.findProperty('versionCode') ?: '1').toString().toInteger())
-        versionName '0.3.' + (project.findProperty('versionCode') ?: '1')
+        versionName((project.findProperty('versionName') ?: ('1.0.' + (project.findProperty('versionCode') ?: '1'))).toString())
 
         manifestPlaceholders = [admobAppId: adProps.getProperty('admobAppId')]
         buildConfigField 'boolean', 'ADS_ENABLED', adProps.getProperty('adsEnabled', 'true')
@@ -63,6 +64,18 @@ android {
                 keyAlias testProps.getProperty('keyAlias')
                 keyPassword testProps.getProperty('keyPassword')
             }
+        }
+    }
+
+    // Google Play'e gidecek (yayın anahtarıyla imzalanan) sürümde deneme reklam kimlikleri kalmasın:
+    // deneme reklamları para kazandırmaz. Reklamsız yayınlamak için ads.properties içinde adsEnabled=false yap.
+    if (hasUpload && adProps.getProperty('adsEnabled', 'true') == 'true') {
+        def testIds = ['admobAppId', 'bannerUnitId', 'interstitialUnitId', 'rewardedUnitId'].findAll {
+            (adProps.getProperty(it) ?: '').contains('3940256099942544')
+        }
+        if (!testIds.isEmpty()) {
+            throw new GradleException('Google Play sürümünde DENEME reklam kimlikleri var: ' + testIds.join(', ') +
+                    '. android/ads.properties dosyasına kendi AdMob kimliklerini yaz ya da adsEnabled=false yap.')
         }
     }
 

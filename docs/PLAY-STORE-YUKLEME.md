@@ -1,0 +1,168 @@
+# Kelime Avı: Anadolu Yolculuğu – Google Play'e Yükleme (adım adım)
+
+Bu belge, oyunu Google Play'e yüklemek için yapılacak her şeyi sırasıyla anlatır.
+**Kodla ilgili ayarlar hazırdır.** Aşağıdaki adımlar yalnızca senin hesabınla yapılabilen işlerdir.
+
+> **Dürüst not:** Google'ın ekranları ve kuralları zamanla değişir. Menü adları senin ekranında biraz farklı olabilir.
+> Bu belge 29 Kasım 2026'da yazıldı. Google'ın geliştirici sayfalarına (developers.google.com) bu çalışma ortamından
+> erişilemedi; o sayfalara dayanan bilgiler arama sonuçlarındaki alıntılardan alındı ve aşağıda **"doğrula"** diye işaretlendi.
+
+## 0. Ne hazır, sana ne kaldı?
+
+| Hazır (kodda) | Senin yapacakların |
+|---|---|
+| Hedef Android 16 (API 36) — Google Play'in yeni uygulama şartı | 1. Gizlilik politikası sayfasını yayınla (5 dakika) |
+| Google Play için imzalı `.aab` üreten otomatik iş akışı | 2. Yükleme anahtarı oluştur ve sakla (15 dakika) |
+| Yükleme anahtarı yerine test anahtarı kullanılırsa derlemeyi durduran denetim | 3. Anahtarı GitHub'a gizli bilgi olarak ekle (10 dakika) |
+| Deneme reklam kimlikleriyle Play sürümü derlenirse derlemeyi durduran denetim | 4. AdMob kimliklerini ver ya da reklamı kapat |
+| Gizlilik politikası sayfası (`docs/gizlilik.html`) ve oyunun Ayarlar penceresinde bağlantısı | 5. AAB dosyasını üret ve indir (tek tık + 10 dakika bekleme) |
+| Mağaza metinleri ve görselleri (`docs/MAGAZA-METINLERI.md`, `store/`) | 6. Play Console'da uygulamayı oluştur, formları doldur |
+| Sürüm 1.0, sürüm kodu her yüklemede kendiliğinden artar | 7. Kapalı test (en az 12 kişi, 14 gün) ve yayın başvurusu |
+
+## 1. Gizlilik politikasını yayınla
+
+Reklam gösteren uygulamalarda Google Play herkesin açabileceği bir gizlilik politikası adresi ister.
+
+1. `docs/gizlilik.html` dosyasındaki 3 boşluğu doldur: `[TARİH]`, `[AD SOYAD]`, `[E-POSTA]`.
+   İstersen bana yaz, ben doldururum. **Not:** Bu sayfa herkese açık olacak; yazdığın ad ve e-posta görünür.
+   Bu yüzden oyun için ayrı bir e-posta adresi açman iyi olur.
+2. GitHub'da deponu aç → **Settings** → soldan **Pages**.
+3. **Source:** `Deploy from a branch`. **Branch:** `claude/confident-meitner-vsw0sr`, klasör: `/docs` → **Save**.
+4. 1–2 dakika bekle. Sayfa şu adreste açılır: <https://sblackice.github.io/Kelime-oyunu/gizlilik.html>
+   Oyundaki **Ayarlar → Gizlilik politikası** bağlantısı da bu adrese gider.
+
+**Bilmen gereken:** Deponun tamamı zaten herkese açık (public). Pages açılınca `docs/` klasöründeki belgeler de bir web sitesi olarak okunabilir hâle gelir.
+
+## 2. Yükleme anahtarı (upload key) oluştur
+
+Google Play'de iki anahtar vardır:
+
+- **Uygulama imzalama anahtarı:** Google oluşturur ve saklar. Buna "Play Uygulama İmzalama" denir.
+- **Yükleme anahtarı:** Sen oluşturursun. Google'a yüklediğin dosyayı bununla imzalarsın.
+
+Yükleme anahtarını kaybedersen, hesap sahibi Play Console'dan [yükleme anahtarının sıfırlanmasını isteyebilir](https://support.google.com/googleplay/android-developer/answer/9842756). Yine de kaybetmemek en iyisidir.
+
+**Yol A – Android Studio ile (en kolay):**
+1. [Android Studio](https://developer.android.com/studio)'yu kur (ücretsiz, resmî Google aracı).
+2. Kaynak ZIP'teki `android/` klasörünü aç: **File → Open**.
+3. **Build → Generate Signed App Bundle or APK → Android App Bundle → Next → Create new...**
+4. **Key store path:** Proje klasörünün **dışında** bir yer seç. Örnek: `Belgeler/KelimeAvi-gizli/upload.jks`.
+5. İki parola belirle, **Alias** alanına `upload` yaz. Ad soyad alanını doldur (ülke kodu: `TR`) → **OK**.
+6. Anahtar oluştu; pencereyi kapatabilirsin. Paketi GitHub üretecek.
+
+**Yol B – Komutla:** Java ya da Android Studio kuruluysa terminalde şunu çalıştır:
+```bash
+keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 4096 -validity 10000
+```
+Windows'ta `keytool` bulunamazsa tam yolunu yaz:
+`"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`
+
+**Çok önemli:**
+- `upload.jks` dosyasını ve iki parolayı **iki ayrı güvenli yerde** sakla. Örnek: bir parola yöneticisi ve bir USB bellek.
+- Bu dosyayı ve parolaları **kimseyle paylaşma, sohbete yapıştırma, e-postayla gönderme**. Claude'a da verme; bir sonraki adımda yalnızca GitHub'ın gizli kasasına girilecek.
+
+## 3. Anahtarı GitHub'a gizli bilgi (secret) olarak ekle
+
+GitHub, gizli bilgileri şifreli saklar. Herkese açık depolarda da başkaları bu bilgileri göremez; günlüklerde `***` olarak gizlenirler.
+
+1. Anahtar dosyasını metne (base64) çevir ve panoya kopyala:
+   - **Windows (PowerShell):**
+     ```powershell
+     [Convert]::ToBase64String([IO.File]::ReadAllBytes("C:\Users\ADIN\Documents\KelimeAvi-gizli\upload.jks")) | Set-Clipboard
+     ```
+   - **Mac (Terminal):** `base64 -i ~/Documents/KelimeAvi-gizli/upload.jks | pbcopy`
+2. GitHub'da deponu aç → **Settings → Secrets and variables → Actions → New repository secret**. Şu 4 bilgiyi tek tek ekle:
+
+| Name (birebir aynı yaz) | Secret (değer) |
+|---|---|
+| `PLAY_UPLOAD_KEYSTORE_BASE64` | Panoya kopyaladığın uzun metin |
+| `PLAY_UPLOAD_KEYSTORE_PASSWORD` | Anahtar deposu (key store) parolası |
+| `PLAY_UPLOAD_KEY_ALIAS` | `upload` (ya da kendi verdiğin takma ad) |
+| `PLAY_UPLOAD_KEY_PASSWORD` | Anahtar (key) parolası |
+
+## 4. Reklam kimlikleri
+
+Play sürümü, deneme reklam kimlikleriyle **derlenmez**. Bu bilerek konmuş bir korumadır; deneme reklamları para kazandırmaz. İki seçeneğin var:
+
+- **Reklamlı yayın:** [AdMob](https://admob.google.com)'da uygulamayı ve 3 reklam birimini (Banner, Geçiş, Ödüllü) oluştur. 4 kimliği bana yaz ya da `android/ads.properties` dosyasına kendin yaz. Ayrıntı: [`PLAY-STORE-REHBERI.md`](PLAY-STORE-REHBERI.md) bölüm 3.
+- **Önce reklamsız kapalı test:** `android/ads.properties` içinde `adsEnabled=false` yap. Reklam kütüphanesi uygulamada kalacağı için Play Console'da yine "reklam içeriyor" demen gerekir; AdMob hazır olunca açarsın.
+
+## 5. AAB dosyasını üret ve indir
+
+1. GitHub'da deponu aç → **Actions** → soldan **Google Play paketi (AAB)** → **Run workflow** → **Run workflow**.
+2. Yaklaşık 5–10 dakika bekle. Yeşil tik çıkınca çalıştırmaya tıkla.
+3. Sayfanın altında **Artifacts → google-play-aab** dosyasını indir. İçinden `kelime-avi-1.0.0-10NN.aab` çıkar.
+4. Kırmızı çarpı çıkarsa çalıştırmaya tıkla ve hata satırını oku. En sık sebepler:
+   - "Eksik gizli bilgi" → 3. adımdaki 4 bilgiden biri eksik.
+   - "DENEME reklam kimlikleri" → 4. adım yapılmamış.
+
+Dosya GitHub'da 30 gün saklanır. Her çalıştırmada sürüm kodu bir artar; Google Play bunu ister.
+
+## 6. Play Console'da uygulamayı oluştur
+
+[Play Console](https://play.google.com/console) → **Uygulama oluştur**:
+- **Ad:** Kelime Avı: Anadolu Yolculuğu
+- **Varsayılan dil:** Türkçe
+- **Tür:** Oyun · **Ücretsiz**
+- Beyan kutularını oku ve işaretle.
+
+### 6a. Uygulama içeriği formları (önerilen cevaplar)
+
+Cevaplar uygulamanın **bugünkü** hâline göredir. Uygulama değişirse cevaplar da değişmeli. Yanlış beyan, uygulamanın kaldırılmasına yol açabilir.
+
+| Form | Önerilen cevap | Neden |
+|---|---|---|
+| **Gizlilik politikası** | `https://sblackice.github.io/Kelime-oyunu/gizlilik.html` | 1. adım |
+| **Uygulama erişimi** | Tüm işlevler özel erişim olmadan kullanılabilir | Giriş/hesap yok |
+| **Reklamlar** | Evet, uygulamam reklam içeriyor | AdMob var |
+| **İçerik derecelendirmesi** | Kategori: Oyun. Şiddet, cinsellik, küfür, kumar, uyuşturucu: **Hayır**. Kullanıcılar arası iletişim/paylaşım: **Hayır**. Konum paylaşımı: **Hayır**. Dijital satın alma: **Hayır** | Oyunda bunların hiçbiri yok |
+| **Hedef kitle** | 13–15, 16–17, 18 ve üzeri (**13 yaş altını seçme**) | 13 yaş altı seçilirse Aileler politikası ve sıkı reklam kuralları devreye girer |
+| **Reklam kimliği** | Evet, kullanıyor → amaç: Reklam veya pazarlama (ve gerekirse Analiz, Sahtekârlık önleme) | APK'da `AD_ID` izni var (reklam kütüphanesi ekliyor) |
+| **Haber uygulaması / Devlet / Finans / Sağlık** | Hayır / Hiçbiri | — |
+
+### 6b. Veri güvenliği formu (**doğrula**)
+
+Geliştirici olarak sen hiçbir veri toplamıyorsun. Ancak Google'ın reklam kütüphanesi topluyor ve bunun da beyan edilmesi gerekiyor. Google'ın açıklamasına göre bu kütüphane [IP adresi, kullanıcı etkileşimleri, tanılama bilgileri ve cihaz tanımlayıcılarını reklam, analiz ve sahtekârlığı önleme amacıyla kendiliğinden topluyor](https://developers.google.com/admob/android/privacy/play-data-disclosure). Ayrıca [verileri aktarım sırasında TLS ile şifreliyor](https://developers.google.com/admob/android/privacy/play-data-disclosure).
+
+| Soru | Önerilen cevap |
+|---|---|
+| Uygulama zorunlu veri türlerinden herhangi birini topluyor ya da paylaşıyor mu? | Evet |
+| Veriler aktarım sırasında şifreleniyor mu? | Evet |
+| **Konum →** Yaklaşık konum | Toplanıyor (IP adresinden) · Amaç: Reklam, Analiz, Sahtekârlık önleme |
+| **Uygulama etkinliği →** Uygulama etkileşimleri | Toplanıyor · Amaç: Reklam, Analiz |
+| **Uygulama bilgileri ve performansı →** Kilitlenme günlükleri, Tanılama | Toplanıyor · Amaç: Analiz, Sahtekârlık önleme |
+| **Cihaz veya diğer kimlikler** | Toplanıyor · Amaç: Reklam, Analiz, Sahtekârlık önleme |
+
+**"Paylaşılıyor mu?" ve "isteğe bağlı mı?" sorularının cevabını doğrulayamadım.** Formu göndermeden önce Google'ın [Play veri açıklama sayfasını](https://developers.google.com/admob/android/privacy/play-data-disclosure) aç; oradaki tablo, kullandığın kütüphane sürümüne göre kesin cevabı verir (projede `play-services-ads 24.4.0`).
+
+### 6c. Mağaza sayfası
+Metinler: [`MAGAZA-METINLERI.md`](MAGAZA-METINLERI.md). Görseller: `store/` klasörü.
+
+| Alan | Dosya / değer |
+|---|---|
+| Uygulama simgesi | `store/simge-512.png` |
+| Öne çıkan görsel | `store/one-cikan-1024x500.png` |
+| Telefon ekran görüntüleri | `store/ekran-1.png` … `ekran-6.png` |
+| Kategori | Oyun → Kelime |
+| İletişim e-postası | Herkese görünür; oyuna özel bir adres öner |
+
+## 7. Kapalı test ve yayın başvurusu
+
+Google'ın resmî sayfasına göre, **13 Kasım 2023'ten sonra açılan kişisel geliştirici hesapları**, yayın başvurusundan önce [en az 12 test kullanıcısıyla, en az 14 gün kesintisiz kapalı test](https://support.google.com/googleplay/android-developer/answer/14151465) yapmak zorunda. Kuruluş hesapları bu şarttan muaf.
+
+1. Play Console → **Test → Kapalı test → Kanal oluştur**.
+2. **Test kullanıcıları:** En az 12 kişinin Gmail adresini bir listeye ekle. Bu kişilerin 14 gün boyunca katılımda kalması gerekir; aileni ve arkadaşlarını düşünebilirsin.
+3. **Yeni sürüm oluştur.** İlk yüklemede **Play Uygulama İmzalama** sorulur; Google'ın anahtar oluşturmasını kabul et. Ardından 5. adımdaki `.aab` dosyasını yükle.
+4. Sürüm notu yaz, ör. "İlk test sürümü". Sonra **İncelemeye gönder**.
+5. Test kullanıcıları, Play Console'un verdiği katılım bağlantısıyla oyunu Play Store'dan kurar.
+6. 14 gün dolunca: **Panel → Üretim erişimi için başvur**. Google birkaç soru sorar ve testten ne öğrendiğini ister.
+
+**Önemli:** Telefonuna daha önce GitHub'dan (APK ile) kurduğun test sürümü farklı bir anahtarla imzalı. Play Store'dan kurmadan önce onu silmen gerekir. Silince telefondaki ilerleme de silinir.
+
+## 8. Yayından sonra
+
+1. **AdMob'u Play'e bağla:** AdMob → Uygulamalar → uygulamanı seç → **Uygulama ayarları → Uygulama mağazası bilgileri → Ekle**.
+2. **app-ads.txt dosyası:** AdMob bu küçük dosyayı, Play'deki "geliştirici web sitesi" alanına yazdığın alan adının **kök dizinine** koymanı ister.
+   - GitHub Pages ile bunun için ayrı bir `sblackice.github.io` deposu gerekir; şu anki proje sayfası bir alt klasörde durduğu için uygun değil.
+   - Hazır olduğunda birlikte yaparız.
+3. **Avrupa izin mesajı:** AdMob → **Gizlilik ve mesajlaşma** → Avrupa düzenlemeleri mesajını oluştur ve yayınla. Oyundaki kod bu pencereyi kendiliğinden gösterir.
