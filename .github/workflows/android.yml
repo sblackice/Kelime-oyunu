@@ -53,7 +53,8 @@ jobs:
           if ./gradlew --no-daemon -q bundleRelease -PversionCode=1 > play-deneme.txt 2>&1; then
             echo "::error::Deneme reklam kimlikleriyle Play sürümü derlendi; koruma çalışmıyor."; exit 1
           fi
-          grep -q "DENEME reklam kimlikleri" play-deneme.txt && echo "Koruma çalışıyor: derleme durduruldu."
+          if grep -q "DENEME reklam kimlikleri" play-deneme.txt; then echo "Koruma çalışıyor: derleme durduruldu."
+          else echo "::error::Derleme beklenmeyen bir sebeple durdu:"; cat play-deneme.txt; exit 1; fi
 
       - name: Play ayarları – reklamsız yayın anahtarıyla AAB üretilebilmeli
         working-directory: android

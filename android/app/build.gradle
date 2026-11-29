@@ -39,8 +39,8 @@ android {
     def uploadProps = new Properties()
     def uploadFile = rootProject.file('imza.properties')
     if (uploadFile.exists()) uploadFile.withInputStream { uploadProps.load(it) }
-    def upload = { String key, String env -> uploadProps.getProperty(key) ?: System.getenv(env) }
-    def uploadStore = upload('storeFile', 'KELIMEAVI_KEYSTORE')
+    def imzaBilgisi = { String key, String env -> uploadProps.getProperty(key) ?: System.getenv(env) }
+    def uploadStore = imzaBilgisi('storeFile', 'KELIMEAVI_KEYSTORE')
     def hasUpload = uploadStore != null && !uploadStore.isEmpty()
 
     def testProps = new Properties()
@@ -52,9 +52,9 @@ android {
         if (hasUpload) {
             upload {
                 storeFile rootProject.file(uploadStore)
-                storePassword upload('storePassword', 'KELIMEAVI_KEYSTORE_PASSWORD')
-                keyAlias upload('keyAlias', 'KELIMEAVI_KEY_ALIAS')
-                keyPassword upload('keyPassword', 'KELIMEAVI_KEY_PASSWORD')
+                storePassword imzaBilgisi('storePassword', 'KELIMEAVI_KEYSTORE_PASSWORD')
+                keyAlias imzaBilgisi('keyAlias', 'KELIMEAVI_KEY_ALIAS')
+                keyPassword imzaBilgisi('keyPassword', 'KELIMEAVI_KEY_PASSWORD')
             }
         }
         if (hasTest) {
