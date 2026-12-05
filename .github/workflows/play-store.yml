@@ -61,6 +61,21 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp dist/kelime-avi.html android/app/src/main/assets/index.html
 
+      # Deneme reklam kimlikleri para kazandırmaz ve Play sürümünde derlemeyi durdurur.
+      # Kendi AdMob kimliklerin yazılana kadar Play paketi reklamsız derlenir (yalnızca bu işlemde; depo değişmez).
+      - name: Reklam ayarı
+        run: |
+          if grep -q '^adsEnabled=true' android/ads.properties && grep -q 'ca-app-pub-3940256099942544' android/ads.properties; then
+            sed -i 's/^adsEnabled=true/adsEnabled=false/' android/ads.properties
+            echo "::warning::android/ads.properties içinde hâlâ Google'ın DENEME reklam kimlikleri var. Bu Play paketi REKLAMSIZ derlendi. Reklamı açmak için kendi AdMob kimliklerini yaz."
+            echo "REKLAM=reklamsız (AdMob kimlikleri henüz yok)" >> "$GITHUB_ENV"
+          elif grep -q '^adsEnabled=false' android/ads.properties; then
+            echo "REKLAM=reklamsız (adsEnabled=false)" >> "$GITHUB_ENV"
+          else
+            echo "REKLAM=reklamlı (kendi AdMob kimliklerin)" >> "$GITHUB_ENV"
+          fi
+          grep '^adsEnabled' android/ads.properties
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -84,7 +99,8 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon bundleRelease -PversionCode=$CODE -PversionName=$SURUM
           cp app/build/outputs/bundle/release/app-release.aab "../kelime-avi-$SURUM.aab"
-          echo "Sürüm adı: $SURUM   Sürüm kodu: $CODE"
+          echo "Sürüm adı: $SURUM   Sürüm kodu: $CODE   Reklam: $REKLAM"
+          echo "### Play paketi hazır: kelime-avi-$SURUM.aab (sürüm kodu $CODE, $REKLAM)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: İmzayı denetle (test anahtarı OLMAMALI)
         run: |

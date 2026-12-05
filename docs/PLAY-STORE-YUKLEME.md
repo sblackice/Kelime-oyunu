@@ -11,21 +11,21 @@ Bu belge, oyunu Google Play'e yüklemek için yapılacak her şeyi sırasıyla a
 
 | Hazır (kodda) | Senin yapacakların |
 |---|---|
-| Hedef Android 16 (API 36) — Google Play'in yeni uygulama şartı | 1. Gizlilik politikası sayfasını yayınla (5 dakika) |
+| Hedef Android 16 (API 36) — Google Play'in yeni uygulama şartı | 1. ✅ Gizlilik sayfası dolduruldu ve yayında (ben yaptım) |
 | Google Play için imzalı `.aab` üreten otomatik iş akışı | 2. Yükleme anahtarı oluştur ve sakla (15 dakika) |
 | Yükleme anahtarı yerine test anahtarı kullanılırsa derlemeyi durduran denetim | 3. Anahtarı GitHub'a gizli bilgi olarak ekle (10 dakika) |
-| Deneme reklam kimlikleriyle Play sürümü derlenirse derlemeyi durduran denetim | 4. AdMob kimliklerini ver ya da reklamı kapat |
+| Deneme reklam kimlikleriyle Play sürümü derlenirse derlemeyi durduran denetim | 4. ✅ Kendiliğinden: AdMob kimlikleri yoksa Play paketi reklamsız derlenir |
 | Gizlilik politikası sayfası (`docs/gizlilik.html`) ve oyunun Ayarlar penceresinde bağlantısı | 5. AAB dosyasını üret ve indir (tek tık + 10 dakika bekleme) |
-| Mağaza metinleri ve görselleri (`docs/MAGAZA-METINLERI.md`, `store/`) | 6. Play Console'da uygulamayı oluştur, formları doldur |
+| Mağaza metinleri ve görselleri (`docs/MAGAZA-METINLERI.md`, `store/`) | 6. Play Console'da uygulamayı oluştur, formları doldur (geliştirici adı: **sblackice.Studio**) |
 | Sürüm 1.0, sürüm kodu her yüklemede kendiliğinden artar | 7. Kapalı test (en az 12 kişi, 14 gün) ve yayın başvurusu |
 
 ## 1. Gizlilik politikasını yayınla
 
 Reklam gösteren uygulamalarda Google Play herkesin açabileceği bir gizlilik politikası adresi ister.
 
-1. `docs/gizlilik.html` dosyasındaki 3 boşluğu doldur: `[TARİH]`, `[AD SOYAD]`, `[E-POSTA]`.
-   İstersen bana yaz, ben doldururum. **Not:** Bu sayfa herkese açık olacak; yazdığın ad ve e-posta görünür.
-   Bu yüzden oyun için ayrı bir e-posta adresi açman iyi olur.
+1. ✅ **Yapıldı:** `docs/gizlilik.html` dolduruldu. Geliştirici: **sblackice.Studio**, tarih: 5 Aralık 2026.
+   İletişim olarak e-posta yerine GitHub'daki soru sayfası (Issues) yazıldı; böylece kişisel e-postan sayfada görünmez.
+   Play Console senden yine bir geliştirici e-postası ister; o adres mağaza sayfasında görünür (oyun için ayrı bir Gmail açman iyi olur).
 2. GitHub'da deponu aç → **Settings** → soldan **Pages**.
 3. **Source:** `Deploy from a branch`. **Branch:** `claude/confident-meitner-vsw0sr`, klasör: `/docs` → **Save**.
 4. 1–2 dakika bekle. Sayfa şu adreste açılır: <https://sblackice.github.io/Kelime-oyunu/gizlilik.html>
@@ -82,10 +82,11 @@ GitHub, gizli bilgileri şifreli saklar. Herkese açık depolarda da başkaları
 
 ## 4. Reklam kimlikleri
 
-Play sürümü, deneme reklam kimlikleriyle **derlenmez**. Bu bilerek konmuş bir korumadır; deneme reklamları para kazandırmaz. İki seçeneğin var:
+✅ **Kendiliğinden ayarlanır, bir şey yapman gerekmez.** Deneme reklamları para kazandırmadığı için Play paketi onlarla yayınlanmaz:
 
-- **Reklamlı yayın:** [AdMob](https://admob.google.com)'da uygulamayı ve 3 reklam birimini (Banner, Geçiş, Ödüllü) oluştur. 4 kimliği bana yaz ya da `android/ads.properties` dosyasına kendin yaz. Ayrıntı: [`PLAY-STORE-REHBERI.md`](PLAY-STORE-REHBERI.md) bölüm 3.
-- **Önce reklamsız kapalı test:** `android/ads.properties` içinde `adsEnabled=false` yap. Reklam kütüphanesi uygulamada kalacağı için Play Console'da yine "reklam içeriyor" demen gerekir; AdMob hazır olunca açarsın.
+- `android/ads.properties` içinde hâlâ Google'ın **deneme** kimlikleri varsa, "Google Play paketi (AAB)" işlemi Play paketini **reklamsız** derler ve bunu sayfanın üstünde sarı bir uyarıyla yazar. GitHub'daki test APK'ları deneme reklamlarıyla kalır.
+- **Reklamı açmak için (sonra):** [AdMob](https://admob.google.com)'da uygulamayı ve 3 reklam birimini (Banner, Geçiş, Ödüllü) oluştur ve 4 kimliği bana yaz. Kimlikler yazılınca Play paketi kendiliğinden reklamlı derlenir; sürüm kodu artmış yeni AAB'yi yüklersin. Ayrıntı: [`PLAY-STORE-REHBERI.md`](PLAY-STORE-REHBERI.md) bölüm 3.
+- Reklamsız pakette de Google'ın reklam kütüphanesi uygulamanın içinde durur. Bu yüzden Play Console formlarında aşağıdaki gibi "reklam içeriyor" demek en güvenli cevaptır.
 
 ## 5. AAB dosyasını üret ve indir
 
@@ -94,7 +95,6 @@ Play sürümü, deneme reklam kimlikleriyle **derlenmez**. Bu bilerek konmuş bi
 3. Sayfanın altında **Artifacts → google-play-aab** dosyasını indir. İçinden `kelime-avi-1.0.0-10NN.aab` çıkar.
 4. Kırmızı çarpı çıkarsa çalıştırmaya tıkla ve hata satırını oku. En sık sebepler:
    - "Eksik gizli bilgi" → 3. adımdaki 4 bilgiden biri eksik.
-   - "DENEME reklam kimlikleri" → 4. adım yapılmamış.
 
 Dosya GitHub'da 30 gün saklanır. Her çalıştırmada sürüm kodu bir artar; Google Play bunu ister.
 

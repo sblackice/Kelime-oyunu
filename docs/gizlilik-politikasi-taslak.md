@@ -5,8 +5,8 @@
 > **Bu bir taslaktır, hukuki tavsiye değildir.** Yayınlamadan önce köşeli parantezli yerleri doldur
 > ve mümkünse bir uzmana göster. Metin, uygulamanın bugünkü hâline göre yazıldı.
 
-**Son güncelleme:** [TARİH]
-**Geliştirici:** [AD SOYAD ya da ŞİRKET] · **İletişim:** [E-POSTA]
+**Son güncelleme:** 5 Aralık 2026
+**Geliştirici:** sblackice.Studio · **İletişim:** https://github.com/sblackice/Kelime-oyunu/issues
 
 ## Kısaca
 Kelime Avı senden ad, e-posta, telefon numarası gibi bilgiler **istemez** ve hesap açtırmaz.
