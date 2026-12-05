@@ -11,7 +11,7 @@ Bu belge, oyunu Google Play'e yüklemek için yapılacak her şeyi sırasıyla a
 
 | Hazır (kodda) | Senin yapacakların |
 |---|---|
-| Hedef Android 16 (API 36) — Google Play'in yeni uygulama şartı | 1. ✅ Gizlilik sayfası dolduruldu ve yayında (ben yaptım) |
+| Hedef Android 16 (API 36) — Google Play'in yeni uygulama şartı | 1. ✅ Gizlilik sayfası dolduruldu. Sana kalan: Pages ayarını aç (1 dakika) |
 | Google Play için imzalı `.aab` üreten otomatik iş akışı | 2. Yükleme anahtarı oluştur ve sakla (15 dakika) |
 | Yükleme anahtarı yerine test anahtarı kullanılırsa derlemeyi durduran denetim | 3. Anahtarı GitHub'a gizli bilgi olarak ekle (10 dakika) |
 | Deneme reklam kimlikleriyle Play sürümü derlenirse derlemeyi durduran denetim | 4. ✅ Kendiliğinden: AdMob kimlikleri yoksa Play paketi reklamsız derlenir |
@@ -26,7 +26,7 @@ Reklam gösteren uygulamalarda Google Play herkesin açabileceği bir gizlilik p
 1. ✅ **Yapıldı:** `docs/gizlilik.html` dolduruldu. Geliştirici: **sblackice.Studio**, tarih: 5 Aralık 2026.
    İletişim olarak e-posta yerine GitHub'daki soru sayfası (Issues) yazıldı; böylece kişisel e-postan sayfada görünmez.
    Play Console senden yine bir geliştirici e-postası ister; o adres mağaza sayfasında görünür (oyun için ayrı bir Gmail açman iyi olur).
-2. GitHub'da deponu aç → **Settings** → soldan **Pages**.
+2. **(Sen yapacaksın — benim erişimim bu ayara izin vermiyor)** GitHub'da deponu aç → **Settings** → soldan **Pages**.
 3. **Source:** `Deploy from a branch`. **Branch:** `claude/confident-meitner-vsw0sr`, klasör: `/docs` → **Save**.
 4. 1–2 dakika bekle. Sayfa şu adreste açılır: <https://sblackice.github.io/Kelime-oyunu/gizlilik.html>
    Oyundaki **Ayarlar → Gizlilik politikası** bağlantısı da bu adrese gider.
