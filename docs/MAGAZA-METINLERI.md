@@ -46,4 +46,4 @@ Oyun reklam içerir.
 ## Kategori ve etiketler (öneri)
 - **Kategori:** Oyunlar → Kelime
 - **Gizlilik politikası adresi:** https://sblackice.github.io/Kelime-oyunu/gizlilik.html (GitHub Pages açılınca çalışır; bkz. `PLAY-STORE-YUKLEME.md` 1. adım)
-- **İletişim e-postası:** Mağazada herkese görünür; bunun için ayrı bir adres açman iyi olur.
+- **İletişim e-postası:** `sblackice.studio@gmail.com` (mağazada herkese görünür).

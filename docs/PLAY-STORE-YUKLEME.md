@@ -144,7 +144,7 @@ Metinler: [`MAGAZA-METINLERI.md`](MAGAZA-METINLERI.md). Görseller: `store/` kla
 | Öne çıkan görsel | `store/one-cikan-1024x500.png` |
 | Telefon ekran görüntüleri | `store/ekran-1.png` … `ekran-6.png` |
 | Kategori | Oyun → Kelime |
-| İletişim e-postası | Herkese görünür; oyuna özel bir adres öner |
+| İletişim e-postası | `sblackice.studio@gmail.com` (herkese görünür) |
 
 ## 7. Kapalı test ve yayın başvurusu
 
