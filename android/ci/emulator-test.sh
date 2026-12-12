@@ -3,7 +3,7 @@
 # Uygulamayı kurar, açar, çökmediğini doğrular ve ekran görüntüleri alır.
 # Kullanım: emulator-test.sh <debug-apk> <çıktı-klasörü>
 set -u
-APK="$1"; OUT="$2"; PKG=com.kelimeavi.oyun
+APK="$1"; OUT="$2"; PKG=sblackice.studio.kelimeavi
 mkdir -p "$OUT"
 fail=0
 

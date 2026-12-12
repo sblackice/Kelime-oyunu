@@ -7,11 +7,11 @@ def adProps = new Properties()
 file("${rootDir}/ads.properties").withInputStream { adProps.load(it) }
 
 android {
-    namespace 'com.kelimeavi.oyun'
+    namespace 'sblackice.studio.kelimeavi'
     compileSdk 36
 
     defaultConfig {
-        applicationId 'com.kelimeavi.oyun'
+        applicationId 'sblackice.studio.kelimeavi'
         minSdk 26
         targetSdk 36          // Google Play şartı (31 Ağustos 2026'dan beri): Android 16 / API 36
         // versionCode her Google Play yüklemesinde bir öncekinden büyük olmalı (GitHub'da çalıştırma numarasından gelir)

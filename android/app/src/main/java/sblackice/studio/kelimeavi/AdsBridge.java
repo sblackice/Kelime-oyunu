@@ -1,4 +1,4 @@
-package com.kelimeavi.oyun;
+package sblackice.studio.kelimeavi;
 
 import android.os.Handler;
 import android.os.Looper;

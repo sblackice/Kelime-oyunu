@@ -65,7 +65,7 @@ Mağazada "Kelime Avı" adını içeren başka oyunlar olduğu için ad **"Kelim
 
 Bu adın bir marka olarak tescilli olup olmadığı **kontrol edilmedi**. Yayından önce Play Store'da aynı adı arat ve mümkünse Türk Patent'in marka sorgusuna bak.
 
-Uygulama kimliği `com.kelimeavi.oyun` olarak kaldı. Yayından sonra değiştirilemez; değiştirmek istersen yayından **önce** söyle.
+Uygulama kimliği `sblackice.studio.kelimeavi` (Play Console 13 Aralık 2026'da bu adla oluşturuldu; `com.kelimeavi.oyun` başka bir uygulamada kullanıldığı için alınamadı). Değiştirilemez.
 
 ## 6. Yayından önce kontrol listesi
 

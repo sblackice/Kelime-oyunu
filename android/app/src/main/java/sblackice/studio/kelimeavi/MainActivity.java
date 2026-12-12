@@ -1,4 +1,4 @@
-package com.kelimeavi.oyun;
+package sblackice.studio.kelimeavi;
 
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
