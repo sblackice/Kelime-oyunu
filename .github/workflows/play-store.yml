@@ -65,7 +65,7 @@ jobs:
       # Kendi AdMob kimliklerin yazılana kadar Play paketi reklamsız derlenir (yalnızca bu işlemde; depo değişmez).
       - name: Reklam ayarı
         run: |
-          if grep -q '^adsEnabled=true' android/ads.properties && grep -q 'ca-app-pub-3940256099942544' android/ads.properties; then
+          if grep -q '^adsEnabled=true' android/ads.properties && grep -v '^#' android/ads.properties | grep -q 'ca-app-pub-3940256099942544'; then
             sed -i 's/^adsEnabled=true/adsEnabled=false/' android/ads.properties
             echo "::warning::android/ads.properties içinde hâlâ Google'ın DENEME reklam kimlikleri var. Bu Play paketi REKLAMSIZ derlendi. Reklamı açmak için kendi AdMob kimliklerini yaz."
             echo "REKLAM=reklamsız (AdMob kimlikleri henüz yok)" >> "$GITHUB_ENV"
