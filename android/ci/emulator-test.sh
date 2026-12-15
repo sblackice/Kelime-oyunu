@@ -38,7 +38,9 @@ js "document.querySelector('#btn-hint').click();"
 sleep 3
 shot 04-elmas-penceresi
 js "console.log('KA-ODULLU hazir=' + __kelimeAvi.ads.rewardedReady()); var b=document.querySelector('#gem-ad'); if(b) b.click();"
-sleep 12
+# Deneme ödüllü reklamının süresi değişebilir: elmas gelene (reklam bitene) kadar en çok ~45 sn bekle
+sleep 8
+for k in $(seq 1 12); do adb logcat -d | grep -aq "KA-ODUL-BITTI" && break; js "if(__kelimeAvi.state().gems>0&&!document.querySelector('#ad-full'))console.log('KA-ODUL-BITTI')"; sleep 3; done
 shot 05-odullu-reklam
 js "console.log('KA-GERI-ONCE ' + 'modal=' + !document.querySelector('#modal').hidden + ' reklam=' + !!document.querySelector('#ad-full') + ' ekran=' + __kelimeAvi.screen() + ' elmas=' + __kelimeAvi.state().gems);"
 sleep 2
