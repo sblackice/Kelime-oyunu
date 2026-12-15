@@ -948,6 +948,7 @@ const LEVELS = [{"n":1,"loc":0,"letters":["K","O","Y"],"rows":3,"cols":3,"words"
   let sel = [];                 // seçili harf indeksleri
   let dragging = false, lastPt = null;
   let busy = false;
+  let completing = false;      // bölüm bitiş akışı çalışıyor mu
   let levelTimers = [];
   let tutMode = null;           // 'first' | 'hint' | 'shuffle' | null
 
@@ -964,6 +965,7 @@ const LEVELS = [{"n":1,"loc":0,"letters":["K","O","Y"],"rows":3,"cols":3,"words"
     $('#lvl-label').textContent = `BÖLÜM ${L.n}`;
     if (L.n === 3 && !S.tut.hintGiven) { S.freeHints += FREE_TUTORIAL_HINTS; S.tut.hintGiven = true; }
     busy = false;
+    completing = false;
     sel = [];
     $('#scr-game').classList.remove('leaving');
     setBackground(LOCATIONS[L.loc].id);
@@ -975,7 +977,25 @@ const LEVELS = [{"n":1,"loc":0,"letters":["K","O","Y"],"rows":3,"cols":3,"words"
     updateHintBtn();
     showScreen('game');
     requestAnimationFrame(() => { layoutAll(); maybeTutorial(); });
+    // Son kelime bulunduktan sonra uygulama kapandıysa bölüm tamamlanmamış kalırdı: kaldığı yerden bitir
+    recoverFinishedLevel();
     save();
+  }
+
+  // Tüm harfleri açılmış ama bölüm bitmemişse (ör. son kelimeden hemen sonra uygulama kapandı) bölümü tamamla
+  function recoverFinishedLevel() {
+    if (!L || completing) return;
+    let changed = false;
+    for (const ws of words) {
+      if (!ws.found && ws.keys.every((k) => cells.get(k).state !== 'empty')) {
+        ws.found = true;
+        if (!S.cur.found.includes(ws.w)) S.cur.found.push(ws.w);
+        ws.keys.forEach((k) => setCell(k, 'found'));
+        changed = true;
+      }
+    }
+    if (changed) save();
+    if (words.length && words.every((ws) => ws.found)) later(() => { if (screen === 'game' && !completing) levelComplete(); }, T(700));
   }
 
   function buildBoard() {
@@ -1399,6 +1419,8 @@ const LEVELS = [{"n":1,"loc":0,"letters":["K","O","Y"],"rows":3,"cols":3,"words"
 
   // ---------- bölüm sonu ----------
   async function levelComplete() {
+    if (completing) return;
+    completing = true;
     busy = true;
     clearLevelTimers();
     const n = L.n;
@@ -1430,6 +1452,7 @@ const LEVELS = [{"n":1,"loc":0,"letters":["K","O","Y"],"rows":3,"cols":3,"words"
     if (tierNow) S.gems += TIER_GEMS;
     save();
     busy = false;
+    completing = false;
     // Oyuncu bu sırada ana sayfaya döndüyse tebrik ekranını açma (ilerleme zaten kaydedildi)
     if (screen !== 'game') { if (screen === 'home') renderHome(); return; }
     await showComplete({ n, loc, locStep, prevCompleted, prevGems, giftNow, cardNow, tierNow, tier });

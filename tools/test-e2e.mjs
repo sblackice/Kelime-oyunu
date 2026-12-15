@@ -527,6 +527,28 @@ async function finishComplete(page, expect) {
     await p2.close();
   }
 
+  // Hata düzeltmesi: son kelime bulunduktan hemen sonra uygulama kapanırsa bölüm 58'de olduğu gibi takılı kalmasın
+  {
+    const kayitlar = [
+      ['bütün kelimeler kayıtlı', { found: ['KALEM', 'KALE', 'ELMA', 'MAL', 'KEL'], rev: [] }],
+      ['son kelimenin harfleri ipucuyla açık, kelime kayıtta yok', { found: ['KALEM', 'KALE', 'ELMA', 'MAL'], rev: ['4,0', '4,2'] }],
+    ];
+    const p3 = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    p3.on('pageerror', (e) => errors.push(String(e)));
+    await p3.goto(FILE);
+    await p3.waitForFunction(() => window.__kelimeAvi && window.__kelimeAvi.screen() === 'home');
+    for (const [ad, cur] of kayitlar) {
+      await p3.evaluate((cur) => { localStorage.setItem('kelime-avi:v1', JSON.stringify({ v: 1, level: 58, completed: 57, gems: 300, freeHints: 0, tut: { first: true, hintShown: true, hintGiven: true, shuffle: true }, cards: [], daily: { day: window.__kelimeAvi.today(), streak: 1 }, cur: { n: 58, found: cur.found, rev: cur.rev, order: [0, 1, 2, 3, 4], bonus: [] } })); }, cur);
+      await p3.reload();
+      await p3.waitForFunction(() => window.__kelimeAvi.screen() === 'home');
+      await p3.click('#btn-play');
+      const bitti = await p3.waitForFunction(() => window.__kelimeAvi.screen() === 'complete', null, { timeout: 8000 }).then(() => true, () => false);
+      const n = await p3.evaluate(() => window.__kelimeAvi.state().completed);
+      check(bitti && n === 58, `yarım kalan bölüm kaydı (${ad}) açılınca bölüm tamamlanıyor`);
+    }
+    await p3.close();
+  }
+
   check(errors.length === 0, 'tarayıcıda hata yok' + (errors.length ? ': ' + errors.join(' | ') : ''));
   await browser.close();
   console.log(`\n${checks - failures}/${checks} kontrol geçti. Ekran görüntüleri: ${OUT}`);
