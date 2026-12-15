@@ -115,10 +115,11 @@ Cevaplar uygulamanın **bugünkü** hâline göredir. Uygulama değişirse cevap
 | **Gizlilik politikası** | `https://sblackice.github.io/Kelime-oyunu/gizlilik.html` | 1. adım |
 | **Uygulama erişimi** | Tüm işlevler özel erişim olmadan kullanılabilir | Giriş/hesap yok |
 | **Reklamlar** | Evet, uygulamam reklam içeriyor | AdMob var |
-| **İçerik derecelendirmesi** | Kategori: Oyun. Şiddet, cinsellik, küfür, kumar, uyuşturucu: **Hayır**. Kullanıcılar arası iletişim/paylaşım: **Hayır**. Konum paylaşımı: **Hayır**. Dijital satın alma: **Hayır** | Oyunda bunların hiçbiri yok |
+| **İçerik derecelendirmesi** | Kategori: Oyun. Şiddet, cinsellik, küfür, kumar, uyuşturucu: **Hayır**. Kullanıcılar arası iletişim/paylaşım: **Hayır**. Konum paylaşımı: **Hayır**. Dijital satın alma: **Evet** (Google Play'den elmas paketi) | Uygulama içi satın alma var. Sıralamada oyuncular yalnızca birbirlerinin takma adını ve puanını görür; mesajlaşma yok. Takma adların "kullanıcılar arası etkileşim" sayılıp sayılmadığını anketi doldururken **doğrula** |
 | **Hedef kitle** | 13–15, 16–17, 18 ve üzeri (**13 yaş altını seçme**) | 13 yaş altı seçilirse Aileler politikası ve sıkı reklam kuralları devreye girer |
 | **Reklam kimliği** | Evet, kullanıyor → amaç: Reklam veya pazarlama (ve gerekirse Analiz, Sahtekârlık önleme) | APK'da `AD_ID` izni var (reklam kütüphanesi ekliyor) |
 | **Haber uygulaması / Devlet / Finans / Sağlık** | Hayır / Hiçbiri | — |
+| **Mağaza sayfası: uygulama içi satın alma** | Evet ("Uygulama içi satın alma içerir") | Elmas paketleri |
 
 ### 6b. Veri güvenliği formu (**doğrula**)
 
@@ -132,6 +133,18 @@ Geliştirici olarak sen hiçbir veri toplamıyorsun. Ancak Google'ın reklam kü
 | **Uygulama etkinliği →** Uygulama etkileşimleri | Toplanıyor · Amaç: Reklam, Analiz |
 | **Uygulama bilgileri ve performansı →** Kilitlenme günlükleri, Tanılama | Toplanıyor · Amaç: Analiz, Sahtekârlık önleme |
 | **Cihaz veya diğer kimlikler** | Toplanıyor · Amaç: Reklam, Analiz, Sahtekârlık önleme |
+
+**Sıralama ve satın alma için eklenenler (doğrula):** Bunlar yalnızca `src/online-config.js` doldurulup sıralama açıldıysa geçerlidir (bkz. [`SIRALAMA-KURULUM.md`](SIRALAMA-KURULUM.md)). Ayar boşsa oyun sıralamaya hiçbir şey göndermez.
+
+| Soru | Önerilen cevap |
+|---|---|
+| **Kişisel bilgiler →** Ad | Toplanıyor (oyuncunun seçtiği takma ad) · Paylaşılmıyor · **İsteğe bağlı** · Amaç: Uygulama işlevleri |
+| **Kişisel bilgiler →** Kullanıcı kimlikleri | Toplanıyor (Firebase'in anonim oyuncu numarası) · Paylaşılmıyor · **İsteğe bağlı** · Amaç: Uygulama işlevleri |
+| **Finansal bilgiler →** Satın alma geçmişi (formda "İşlem geçmişi" diye de geçebilir) | **doğrula:** Oyun satın alma bilgisini yalnızca telefonda işler, hiçbir sunucuya göndermez. Google'ın tanımına göre yalnızca cihazda işlenen veri "toplanan veri" sayılmayabilir; emin değilsen işaretlemek daha güvenli olabilir. Bu karar doğrulanmadı |
+| Kullanıcılar verilerinin silinmesini isteyebilir mi? | **doğrula:** Oyuncu sıralama kaydını oyundaki "Sıralamadan çık" düğmesiyle kendisi siler. Form bir silme bağlantısı (URL) isterse gizlilik politikası adresini ve e-posta yolunu yazabilirsin |
+| Hesap oluşturma | "Hesap oluşturmaya izin vermiyor" cevabı korunabilir (takma ad için e-posta/şifre yok, anonim kimlik kullanılıyor) — **doğrula** |
+
+Firebase Google'ın bir hizmeti olduğu ve verileri senin adına işlediği için "paylaşılıyor" yerine "toplanıyor" seçildi (**doğrula**). `veri-guvenligi-kelime-avi.csv` dosyasında Ad ve Kullanıcı kimlikleri satırları bu şekilde işaretlendi; satın alma geçmişi ve silme sorusu işaretlenmedi, onları formda kendin seç.
 
 **"Paylaşılıyor mu?" ve "isteğe bağlı mı?" sorularının cevabını doğrulayamadım.** Formu göndermeden önce Google'ın [Play veri açıklama sayfasını](https://developers.google.com/admob/android/privacy/play-data-disclosure) aç; oradaki tablo, kullandığın kütüphane sürümüne göre kesin cevabı verir (projede `play-services-ads 24.4.0`).
 
@@ -166,3 +179,36 @@ Google'ın resmî sayfasına göre, **13 Kasım 2023'ten sonra açılan kişisel
    - GitHub Pages ile bunun için ayrı bir `sblackice.github.io` deposu gerekir; şu anki proje sayfası bir alt klasörde durduğu için uygun değil.
    - Hazır olduğunda birlikte yaparız.
 3. **Avrupa izin mesajı:** AdMob → **Gizlilik ve mesajlaşma** → Avrupa düzenlemeleri mesajını oluştur ve yayınla. Oyundaki kod bu pencereyi kendiliğinden gösterir.
+
+## Uygulama içi ürünler (elmas paketleri)
+
+Oyundaki mağaza, elmas paketlerini Google Play üzerinden satar. Kod hazır; ürünleri Play Console'da senin oluşturman gerekir.
+
+**Önce şunlar olmalı:**
+- **Ödeme profili (satıcı hesabı):** Play Console → **Ayarlar → Ödeme profili**. Para alabilmek için gerekli; yoksa ürün oluşturamazsın.
+- **Satın alma özelliği olan bir AAB yüklenmiş olmalı:** Play, uygulama içi ürün oluşturmana ancak satın alma iznini (BILLING) içeren bir sürüm yüklendikten sonra izin verir (**doğrula**). Bu güncellemeden sonra ürettiğin AAB'yi kapalı ya da dahili teste yüklemen yeterli.
+
+**Ürünleri oluştur:** Play Console → uygulaman → **Para kazanma (Monetize) → Ürünler → Uygulama içi ürünler → Ürün oluştur**. Aşağıdaki 4 ürünü, kimlikleri **harfi harfine aynı** yazarak oluştur (kimlik sonradan değiştirilemez):
+
+| Ürün kimliği | Ne verir |
+|---|---|
+| `gems_500` | 500 elmas |
+| `gems_1200` | 1200 elmas |
+| `gems_2500` | 2500 elmas |
+| `gems_6500` | 6500 elmas |
+
+- Her birine bir ad ve açıklama yaz (ör. "500 Elmas"), **fiyatı sen belirle**; Play diğer ülkelerin fiyatlarını kendisi önerir.
+- Her ürünü **Etkinleştir**. Ürünler oyunda birkaç saat sonra görünebilir.
+- Bunlar "tüketilebilir" ürünlerdir: oyuncu aynı paketi istediği kadar tekrar alabilir. Bunu oyun kendisi yönetir, Play'de ayrıca seçmen gereken bir şey yoktur.
+
+**Para ödemeden test et:**
+1. Play Console → **Ayarlar → Lisans testi** → kendi Gmail adresini (ve test edecek kişileri) ekle.
+2. Uygulamayı Play Store'dan (dahili/kapalı test bağlantısıyla) bu hesapla kur.
+3. Mağazada bir pakete dokun: ödeme penceresinde "Test kartı, her zaman onaylanır" gibi seçenekler çıkar; gerçek para çekilmez.
+4. "Yavaş test kartı" seçeneğiyle "Ödeme bekleniyor" durumunu da deneyebilirsin.
+
+**Bilinmesi gerekenler:**
+- GitHub'dan kurulan test APK'sında ya da Play Store olmayan telefonda/emülatörde mağaza paketleri görünmez; oyun bozulmaz, yalnızca satın alma kapalı kalır.
+- Satın alma sırasında uygulama kapanırsa, elmaslar oyun bir sonraki açıldığında eklenir.
+- **Bilinen sınırlama:** Satın almalar bir sunucuda doğrulanmıyor (oyunun sunucusu yok). Elmaslar telefonda saklanır; çok ısrarcı bir hileci bunu atlatabilir. Küçük bir oyun için kabul edilebilir bir risktir.
+- Para iadesi yapılırsa verilen elmaslar oyundan geri alınmaz.

@@ -15,6 +15,7 @@ const css = src('style.css');
 const body = src('app.html');
 const levels = src('levels.js');
 const game = src('game.js');
+const online = src('online-config.js');
 
 const sceneDir = join(ROOT, 'src', 'scenes');
 const scenes = {};
@@ -45,7 +46,7 @@ const favicon = 'data:image/svg+xml;base64,' + readFileSync(join(ROOT, 'src', 'i
 const SURUM = process.env.KELIMEAVI_SURUM || JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 if (!/^\d+\.\d+\.\d+$/.test(SURUM)) throw new Error('Geçersiz sürüm: ' + SURUM);
 const surumJs = `window.KELIMEAVI_SURUM = ${JSON.stringify(SURUM)};`;
-const script = `<script>\n${surumJs}\n${scenesJs}\n${levels}\n${game}\n</script>`;
+const script = `<script>\n${surumJs}\n${scenesJs}\n${levels}\n${online}\n${game}\n</script>`;
 
 const standalone = `<!doctype html>
 <html lang="tr">

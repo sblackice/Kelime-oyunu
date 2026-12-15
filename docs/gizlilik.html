@@ -21,19 +21,20 @@
 <body>
 <main>
   <h1>Gizlilik Politikası</h1>
-  <p class="meta">Kelime Avı: Anadolu Yolculuğu (Android) · Son güncelleme: 5 Aralık 2026</p>
+  <p class="meta">Kelime Avı: Anadolu Yolculuğu (Android) · Son güncelleme: 15 Aralık 2026</p>
 
   <div class="box">
     <strong>Kısaca:</strong> Oyun senden ad, e-posta, telefon numarası gibi bilgiler istemez ve hesap açtırmaz.
-    Oyun ilerlemen yalnızca telefonunda saklanır. Oyun reklam gösterir; reklamları Google sağlar ve bunun için
-    bazı verileri Google işler.
+    Oyun ilerlemen yalnızca telefonunda saklanır. Sıralamaya katılmak <em>isteğe bağlıdır</em>: katılırsan seçtiğin
+    takma ad ve puanın Google Firebase'e gönderilir. Oyun reklam gösterir ve uygulama içi satın alma içerir; reklamları
+    ve ödemeleri Google sağlar ve bunun için bazı verileri Google işler. Kart bilgilerini biz hiçbir zaman görmeyiz.
   </div>
 
   <h2>1. Geliştirici ve iletişim</h2>
   <p>Geliştirici: sblackice.Studio<br>İletişim: <a href="https://github.com/sblackice/Kelime-oyunu/issues">github.com/sblackice/Kelime-oyunu/issues</a> (soru ve isteklerini buraya yazabilirsin)<br>E-posta: <a href="mailto:sblackice.studio@gmail.com">sblackice.studio@gmail.com</a></p>
 
   <h2>2. Telefonunda saklanan bilgiler</h2>
-  <p>Bölüm ilerlemesi, elmas sayısı, kazanılan kartlar ve ayarlar (ses, titreşim) yalnızca telefonunda, uygulamanın kendi
+  <p>Bölüm ilerlemesi, puan, bölüm süresi, elmas sayısı, kazanılan kartlar ve ayarlar (ses, titreşim) yalnızca telefonunda, uygulamanın kendi
   depolama alanında tutulur. Bu bilgiler bize gönderilmez. Uygulamayı silersen ya da oyundaki
   <em>Ayarlar → İlerlemeyi sıfırla</em> düğmesine basarsan silinir. Android'in yedekleme özelliği açıksa telefonun
   bu bilgileri senin Google hesabına yedekleyebilir; bunu telefonunun ayarlarından yönetebilirsin.</p>
@@ -59,24 +60,46 @@
     <li>İnterneti kapatırsan oyun reklamsız çalışmaya devam eder.</li>
   </ul>
 
-  <h2>4. Uygulamanın istediği izinler</h2>
+  <h2>4. Sıralama (isteğe bağlı, Google Firebase)</h2>
+  <p>Ana ekrandaki <em>Sıralama</em> penceresinden bir takma ad seçersen (ve yalnızca o zaman) şu bilgiler Google'ın
+  <strong>Firebase</strong> hizmetine (Firebase Authentication ve Cloud Firestore) gönderilir ve orada saklanır:</p>
   <ul>
-    <li><strong>İnternet ve ağ durumu:</strong> yalnızca reklamları yüklemek için. Oyunun kendisi internetsiz çalışır.</li>
+    <li>Seçtiğin takma ad (gerçek adını yazmamanı öneririz)</li>
+    <li>Toplam puanın ve hangi bölümde olduğun, son güncelleme zamanı</li>
+    <li>Firebase'in senin için oluşturduğu rastgele, anonim bir oyuncu numarası (e-posta, telefon ya da Google hesabınla bağlantılı değildir)</li>
+  </ul>
+  <p>Takma adın ve puanın sıralamayı açan bütün oyunculara görünür. Bu bilgiler yalnızca sıralamayı göstermek için kullanılır;
+  reklam için kullanılmaz ve satılmaz. Bağlantı sırasında Firebase, her internet hizmeti gibi IP adresini teknik olarak görebilir.
+  Ayrıntılar: <a href="https://firebase.google.com/support/privacy">Firebase gizlilik ve güvenlik</a>.</p>
+  <p><strong>Silme:</strong> Sıralama penceresindeki <em>Sıralamadan çık</em> düğmesi kaydını sunucudan siler ve takma adını
+  telefonundan unutur. İnternet yoksa ya da silme olmazsa 1. bölümdeki adreslerden bize yazabilirsin.
+  Takma ad seçmezsen sıralamaya hiçbir şey gönderilmez.</p>
+
+  <h2>5. Uygulama içi satın alma (Google Play)</h2>
+  <p>Oyunda isteğe bağlı olarak gerçek parayla elmas paketi satın alınabilir. Ödeme tamamen <strong>Google Play</strong>
+  üzerinden yapılır: kart ya da ödeme bilgilerin geliştiriciye hiç ulaşmaz. Oyun yalnızca Google Play'den hangi paketin
+  alındığı bilgisini alır ve elmasları telefonundaki kayda ekler; bu bilgi bizim bir sunucumuza gönderilmez.
+  Google'ın ödeme verilerini nasıl işlediği için <a href="https://policies.google.com/privacy">Google Gizlilik Politikası</a>'na bakabilirsin.
+  Satın alma geçmişini Google Play uygulamasında görebilirsin.</p>
+
+  <h2>6. Uygulamanın istediği izinler</h2>
+  <ul>
+    <li><strong>İnternet ve ağ durumu:</strong> reklamları yüklemek, (katıldıysan) sıralamayı göstermek ve Google Play
+      satın almaları için. Oyunun kendisi internetsiz çalışır.</li>
+    <li><strong>Google Play faturalandırma (BILLING):</strong> uygulama içi satın alma için.</li>
     <li><strong>Reklam kimliği (AD_ID):</strong> Google'ın reklam kütüphanesi tarafından eklenir; reklam amacıyla kullanılır.</li>
   </ul>
 
-  <h2>5. Satın alma</h2>
-  <p>Bu sürümde gerçek parayla satın alma yoktur. Elmaslar yalnızca oyun içinde kazanılır.</p>
-
-  <h2>6. Çocuklar</h2>
+  <h2>7. Çocuklar</h2>
   <p>Uygulama 13 yaşından küçük çocuklara yönelik değildir ve geliştirici bilerek çocuklardan kişisel veri toplamaz.</p>
 
-  <h2>7. Hakların</h2>
-  <p>Geliştirici, oyuncular hakkında kişisel veri tutmaz; bu yüzden silinecek ya da gönderilecek bir kayıt yoktur.
+  <h2>8. Hakların</h2>
+  <p>Sıralamaya katılmadıysan geliştirici senin hakkında kişisel veri tutmaz. Katıldıysan tutulan tek kayıt 4. bölümdeki
+  takma ad ve puan kaydıdır; onu <em>Sıralamadan çık</em> düğmesiyle kendin silebilir ya da bize yazarak silinmesini isteyebilirsin.
   Google'ın işlediği veriler için Google'ın yukarıdaki sayfalarındaki araçları kullanabilirsin. Türkiye'de 6698 sayılı
   Kişisel Verilerin Korunması Kanunu kapsamındaki soruların için 1. bölümdeki iletişim adreslerini kullanabilirsin.</p>
 
-  <h2>8. Değişiklikler</h2>
+  <h2>9. Değişiklikler</h2>
   <p>Bu metin değişirse yeni hâli bu sayfada yayınlanır ve en üstteki tarih güncellenir.</p>
 </main>
 </body>

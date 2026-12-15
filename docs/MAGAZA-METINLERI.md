@@ -27,12 +27,14 @@ NELER VAR?
 • Bonus kelimeler: bulmacada olmayan doğru kelimeler de elmas kazandırır
 • Günlük ödül: her gün gir, ödülün büyüsün
 • Takıldığında ipucu ve harf karıştırma
-• Süre yok, ceza yok: istediğin hızda oyna
-• İnternet olmadan da oynanır
+• Süre baskısı yok, ceza yok: istediğin hızda oyna; yine de hızlı çözersen daha çok puan kazanırsın
+• Puan ve süre: her bölümün süresini ve puanını gör, toplam puanını büyüt
+• Sıralama: istersen bir takma ad seç, diğer oyuncularla puanını karşılaştır (isteğe bağlı)
+• İnternet olmadan da oynanır (sıralama için internet gerekir)
 
 Kelime dağarcığını geliştir, zihnini dinlendir, Anadolu'yu adım adım gez!
 
-Oyun reklam içerir.
+Oyun reklam ve uygulama içi satın alma içerir. Bütün bölümler satın alma yapmadan oynanabilir.
 ```
 
 ## Görseller (`store/` klasörü)
