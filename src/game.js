@@ -59,6 +59,7 @@
   // bu yüzden köprü betiğin en başında tanımlanır. Kayıt henüz yüklenmediyse ödül sıraya alınır.
   let stateReady = false;
   const pendingGrants = [];
+  const grantedTokens = new Set();
   let shopProducts = {};       // ürün kimliği → { price, title }
   window.__kelimeAviShop = {
     onProducts(json) {
@@ -68,12 +69,16 @@
       } catch (e) { /* bozuk liste: yok say */ }
       try { if (document.querySelector('#shop-list')) renderShopList(); } catch (e) { /* yok say */ }
     },
-    onPurchase(productId, ok, message) {
-      if (!ok) { if (message) try { toast(String(message)); } catch (e) { /* yok say */ } return; }
+    // token (isteğe bağlı): Google Play satın alma anahtarı. Aynı satın alma bu oturumda iki kez bildirilirse
+    // elmaslar bir kez verilir. true dönüşü Android katmanına "elmaslar kaydedildi / sıraya alındı" demektir.
+    onPurchase(productId, ok, message, token) {
+      if (!ok) { if (message) try { toast(String(message)); } catch (e) { /* yok say */ } return false; }
       const pack = SHOP_PACKS.find((p) => p.id === productId);
-      if (!pack) return;              // bilinmeyen ürün: hiçbir şey verme
-      if (!stateReady) { pendingGrants.push(pack); return; }
+      if (!pack) return true;         // bilinmeyen ürün: hiçbir şey verme
+      if (token) { if (grantedTokens.has(String(token))) return true; grantedTokens.add(String(token)); }
+      if (!stateReady) { pendingGrants.push(pack); return true; }
       grantPack(pack);
+      return true;
     },
   };
 
@@ -1371,7 +1376,13 @@
       } catch (e) { return null; } finally { if (timer) clearTimeout(timer); }
     }
     // Anonim hesap: yalnızca oyuncu takma ad seçtiyse açılır
-    async function token() {
+    // Aynı anda iki istek iki ayrı anonim hesap açmasın: süren token isteği paylaşılır
+    let tokP = null;
+    function token() {
+      if (!tokP) tokP = tokenNow().finally(() => { tokP = null; });
+      return tokP;
+    }
+    async function tokenNow() {
       const now = Date.now();
       if (o.idToken && o.exp > now + 60e3) return o.idToken;
       if (o.refreshToken) {
@@ -1407,7 +1418,14 @@
       const r = await req(`${DB()}/skorlar/${encodeURIComponent(o.uid)}?key=${encodeURIComponent(cfg.apiKey)}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ fields }),
       });
-      return !!(r && r.ok);
+      if (r && r.ok) { o.sent = fields.skor.integerValue + '/' + fields.bolum.integerValue + '/' + o.nick; persist(); return true; }
+      return false;
+    }
+    // Son gönderimden beri puan/bölüm/ad değiştiyse (ör. çevrimdışı bitirilen bölümler) yeniden gönderir
+    function syncIfNeeded() {
+      if (!enabled || !o.nick) return;
+      const cur = String(Math.min(MAX_SCORE, Math.max(0, S.score))) + '/' + String(Math.min(LEVELS.length + 1, Math.max(1, S.level))) + '/' + o.nick;
+      if (o.sent !== cur) queueUpload();
     }
     let upTimer = null;
     function queueUpload() {
@@ -1424,8 +1442,8 @@
       if (!r || !r.ok || !Array.isArray(r.data)) return null;
       return r.data.filter((x) => x && x.document).map((x) => ({
         id: String(x.document.name || '').split('/').pop(),
-        nick: String((x.document.fields.nick || {}).stringValue || '?'),
-        skor: intOf(x.document.fields.skor),
+        nick: String(((x.document.fields || {}).nick || {}).stringValue || '?'),
+        skor: intOf((x.document.fields || {}).skor),
       }));
     }
     async function rank() {
@@ -1455,13 +1473,14 @@
       if (ok) { o = {}; persist(); }
       return ok;
     }
-    return { enabled, queueUpload, upload, top, rank, setNick, leave, nick: () => o.nick || '', uid: () => o.uid || '' };
+    if (enabled) window.addEventListener('online', () => { try { syncIfNeeded(); } catch (e) { /* yok say */ } });
+    return { enabled, queueUpload, syncIfNeeded, upload, top, rank, setNick, leave, nick: () => o.nick || '', uid: () => o.uid || '' };
   })();
 
   function rankModal() {
     const nick = Online.nick();
     const form = `<div class="nick-form" id="nick-form" ${nick ? 'hidden' : ''}>
-         <p>Sıralamada görünmek istersen bir takma ad seç. ${Online.enabled ? 'Takma adın, puanın ve rastgele bir oyuncu numarası Google Firebase\'e gönderilir.' : ''}</p>
+         <p>Sıralamada görünmek istersen bir takma ad seç. ${Online.enabled ? 'Takma adın, puanın, bölümün ve rastgele bir oyuncu numarası Google Firebase\'e gönderilir.' : ''}</p>
          <input id="nick-in" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Takma ad (3–16 karakter)" aria-label="Takma ad" value="${esc(nick)}">
          <div class="nick-err" id="nick-err" role="alert" hidden></div>
          <button class="btn-blue" id="nick-save">${nick ? 'KAYDET' : 'KATIL'}</button></div>`;
@@ -1500,7 +1519,8 @@
     );
   }
   async function loadRanks(m) {
-    const [list, pos] = await Promise.all([Online.top(), Online.nick() ? Online.rank() : Promise.resolve(null)]);
+    let list = null, pos = null;
+    try { [list, pos] = await Promise.all([Online.top(), Online.nick() ? Online.rank() : Promise.resolve(null)]); } catch (e) { list = null; }
     const ol = $('#rank-list', m);
     if (!ol || !ol.isConnected) return;
     if (!list) { ol.innerHTML = '<li class="rank-wait">Sıralama şu an yüklenemedi. İnternet bağlantını kontrol et.</li>'; return; }
@@ -1644,6 +1664,7 @@
     if (fromHot && fromHot.level === S.level && S.cur) startLevel();
     else showHome();
     cloudInit();
+    Online.syncIfNeeded();
   }
 
   // Sayfa güncellenince açık oyunun durumu korunsun (yalnızca Claude görüntüleyicisinde vardır)

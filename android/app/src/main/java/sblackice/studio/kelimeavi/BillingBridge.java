@@ -1,5 +1,7 @@
 package sblackice.studio.kelimeavi;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -56,6 +58,11 @@ final class BillingBridge {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final List<String> pendingJs = new ArrayList<>();   // yalnızca ana iş parçacığında
     private final Set<String> consuming = Collections.synchronizedSet(new HashSet<>());
+    // Tüketilmiş ama oyuna henüz ulaştırılamamış satın almalar (token → ürün kimliği). Kalıcıdır: uygulama
+    // tüketme ile oyuna bildirme arasında kapanırsa (ya da etkinlik yeniden kurulursa) elmaslar kaybolmaz,
+    // bir sonraki sayfa yüklenişinde verilir. Oyun onPurchase(...) true dönünce kayıttan silinir.
+    private final SharedPreferences store;
+    private final Set<String> delivering = new HashSet<>();   // yalnızca ana iş parçacığında
 
     private BillingClient client;
     private volatile boolean ready;
@@ -68,6 +75,7 @@ final class BillingBridge {
     BillingBridge(MainActivity activity, WebView webView) {
         this.activity = activity;
         this.webView = webView;
+        this.store = activity.getSharedPreferences("kelimeavi_billing", Context.MODE_PRIVATE);
         try {
             client = BillingClient.newBuilder(activity)
                     .setListener(this::onPurchasesUpdated)
@@ -211,10 +219,12 @@ final class BillingBridge {
         if (client == null || token == null || !consuming.add(token)) return;   // aynı satın alma iki kez işlenmesin
         try {
             client.consumeAsync(ConsumeParams.newBuilder().setPurchaseToken(token).build(), (result, t) -> {
-                consuming.remove(token);
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) {
-                    ui.post(() -> purchaseResult(id, true, ""));
+                    // token "consuming" içinde kalır: aynı satın alma bu oturumda bir daha tüketilmeye çalışılmaz
+                    store.edit().putString("u:" + token, id).commit();
+                    ui.post(() -> deliver(token, id));
                 } else {
+                    consuming.remove(token);
                     Log.w(TAG, "tüketme başarısız: " + result.getResponseCode() + " " + result.getDebugMessage());
                     // Elmas verilmez; satın alma bir sonraki açılışta yeniden denenir
                     if (reportFailure) ui.post(() -> purchaseResult(id, false, MSG_FAILED));
@@ -238,6 +248,25 @@ final class BillingBridge {
                     });
         } catch (Throwable t) {
             Log.w(TAG, "satın alma sorgusu başarısız", t);
+        }
+    }
+
+    /** Tüketilmiş satın almayı oyuna bildirir; oyun elmasları kaydedip true dönünce kalıcı kayıttan siler. */
+    private void deliver(String token, String id) {
+        if (destroyed || !pageReady || !delivering.add(token)) return;   // sayfa hazır olunca onPageReady yeniden dener
+        String code = "window.__kelimeAviShop&&window.__kelimeAviShop.onPurchase("
+                + JSONObject.quote(id) + ",true,\"\"," + JSONObject.quote(token) + ")";
+        webView.evaluateJavascript(code, value -> {
+            delivering.remove(token);
+            if ("true".equals(value)) store.edit().remove("u:" + token).apply();
+        });
+    }
+
+    private void deliverStored() {
+        for (Map.Entry<String, ?> e : store.getAll().entrySet()) {
+            if (e.getKey().startsWith("u:") && e.getValue() instanceof String) {
+                deliver(e.getKey().substring(2), (String) e.getValue());
+            }
         }
     }
 
@@ -299,6 +328,7 @@ final class BillingBridge {
         pageReady = true;
         for (String code : pendingJs) webView.evaluateJavascript(code, null);
         pendingJs.clear();
+        deliverStored();
         if (!restoreDone && ready) {
             restoreDone = true;
             restorePurchases();
