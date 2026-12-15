@@ -101,4 +101,6 @@ dependencies {
     // Google Mobile Ads (AdMob) ve kullanıcı izni (UMP) kütüphaneleri
     implementation 'com.google.android.gms:play-services-ads:24.4.0'
     implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+    // Google Play uygulama içi satın alma (elmas paketleri); BILLING iznini kendisi ekler
+    implementation 'com.android.billingclient:billing:7.1.1'
 }

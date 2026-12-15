@@ -35,6 +35,7 @@ public class MainActivity extends ComponentActivity {
     private static final int NIGHT = Color.parseColor("#121838");
     private WebView webView;
     private AdsBridge ads;
+    private BillingBridge billing;
     private boolean pageReady;
 
     @Override
@@ -81,6 +82,10 @@ public class MainActivity extends ComponentActivity {
             webView.addJavascriptInterface(ads, "AndroidAds");
         }
 
+        // Elmas paketleri (Google Play uygulama içi satın alma). Play Store yoksa sessizce kapalı kalır.
+        billing = new BillingBridge(this, webView);
+        webView.addJavascriptInterface(billing, "AndroidBilling");
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -105,6 +110,7 @@ public class MainActivity extends ComponentActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pageReady = true;
+                billing.onPageReady();
                 runDebugScript(getIntent());
             }
         });
@@ -162,11 +168,13 @@ public class MainActivity extends ComponentActivity {
         super.onResume();
         webView.onResume();
         if (ads != null) ads.onResume();
+        billing.onResume();
     }
 
     @Override
     protected void onDestroy() {
         if (ads != null) ads.onDestroy();
+        billing.onDestroy();
         webView.destroy();
         super.onDestroy();
     }
