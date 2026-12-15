@@ -40,6 +40,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # Telefonda denemek için indirilen APK'da GERÇEK reklam kimlikleri olmasın: kendi reklamına dokunmak
+      # AdMob hesabının kapatılmasına yol açabilir. Burada yalnızca bu derlemede Google'ın deneme kimlikleri yazılır
+      # (depodaki android/ads.properties değişmez; Google Play paketi play-store.yml ile gerçek kimliklerle üretilir).
+      - name: Deneme APK'sı için Google deneme reklam kimlikleri
+        working-directory: android
+        run: |
+          cat > ads.properties <<'EOF2'
+          adsEnabled=true
+          admobAppId=ca-app-pub-3940256099942544~3347511713
+          bannerUnitId=ca-app-pub-3940256099942544/9214589741
+          interstitialUnitId=ca-app-pub-3940256099942544/1033173712
+          rewardedUnitId=ca-app-pub-3940256099942544/5224354917
+          EOF2
+          sed -i 's/^ *//' ads.properties
+          cat ads.properties
+
       - name: APK oluştur
         working-directory: android
         run: |
