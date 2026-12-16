@@ -374,12 +374,28 @@ async function finishComplete(page, expect) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   console.log('Ayarlar ve kartlar');
-  await page.click('#scr-home [data-act="cards"]');
+  check((await page.$('#scr-home [data-act="rank"]')) === null && (await page.$('#scr-home [data-act="cards"]')) === null && (await page.$('[data-act="settings"]')) === null, 'ana ekranda ayrı sıralama/kartlar/ayarlar düğmesi yok (hepsi menüde)');
+  await page.click('#scr-home [data-act="menu"]');
+  await sleep(300);
+  await shot(page, '22a-menu');
+  check(JSON.stringify(await page.$$eval('#modal .menu-row b', (e) => e.map((x) => x.firstChild.textContent))) === JSON.stringify(['Mağaza', 'Elmas kazan', 'Sıralama', 'Kartlarım', 'Ayarlar']), 'menü: Mağaza, Elmas kazan, Sıralama, Kartlarım, Ayarlar');
+  await page.click('[data-menu="cards"]');
   await sleep(500);
   await shot(page, '22-kartlarim');
   check((await page.$$eval('.mini-card:not(.locked)', (e) => e.length)) === META.locs.length, `koleksiyonda ${META.locs.length} açık kart`);
   await page.click('#modal .close');
-  await page.click('#scr-home [data-act="settings"]');
+  check(await page.isVisible('#modal .menu-list'), 'menüden açılan pencere kapatılınca menüye dönülüyor');
+  await page.click('[data-menu="rank"]'); await sleep(200);
+  check(await page.evaluate(() => window.__kelimeAvi.back()) === true && await page.isVisible('#modal .menu-list'), 'geri tuşu alt pencereden menüye dönüyor');
+  await page.keyboard.press('Escape'); await sleep(100);
+  check(await page.isHidden('#modal'), 'Esc menüyü kapatıyor');
+  await page.click('#scr-home [data-act="menu"]'); await sleep(200);
+  await page.click('[data-menu="gems"]'); await sleep(200);
+  await page.click('#gem-shop'); await sleep(200);
+  check(await page.isVisible('#shop-list') && await page.evaluate(() => window.__kelimeAvi.back()) === true && await page.isVisible('#modal .menu-list'), 'elmas → mağaza geçişinden sonra geri tuşu menüye dönüyor');
+  check(await page.evaluate(() => window.__kelimeAvi.back()) === true && await page.isHidden('#modal'), 'menüdeyken geri tuşu menüyü kapatıyor');
+  await page.click('#scr-home [data-act="menu"]'); await sleep(200);
+  await page.click('[data-menu="settings"]');
   await sleep(400);
   await shot(page, '23-ayarlar');
   await page.click('#set-sound');
@@ -576,7 +592,10 @@ async function finishComplete(page, expect) {
     check(t3 - t2 < 100, `uygulama arka plandayken süre durdu (${t3 - t2} ms)`);
     check(await p4.evaluate(() => JSON.parse(localStorage.getItem('kelime-avi:v1')).cur.t) >= t2 - 300, 'arka plana geçince süre kaydedildi');
     await setHidden(false);
-    await p4.click('#scr-game [data-act="settings"]'); await sleep(200);
+    check(await p4.isVisible('#time-pill') && (await p4.getAttribute('#time-pill', 'data-bonus')) === 'full', 'süre göstergesi yeşil (tam bonus)');
+    const bonusAt = (k) => p4.evaluate((k) => { const K = window.__kelimeAvi, c = K.state().cur, t0 = c.t; const E = (15 + K.level().words.reduce((a, p) => a + Array.from(p.w).length, 0) * 5) * 1000; c.t = Math.round(E * k); K.clock.draw(); const b = document.querySelector('#time-pill').dataset.bonus; c.t = t0; K.clock.draw(); return b; }, k);
+    check(await bonusAt(2) === 'dec' && await bonusAt(3.5) === 'none' && await bonusAt(1) === 'full', 'süre göstergesi: sarı (bonus azalıyor), gri (bonus bitti)');
+    await p4.click('#scr-game [data-act="menu"]'); await sleep(200);
     const t4 = (await st(p4)).cur.t;
     await sleep(1200);
     check((await st(p4)).cur.t - t4 < 100, 'pencere açıkken süre durdu');
@@ -609,8 +628,10 @@ async function finishComplete(page, expect) {
     await sleep(1300);
     check((await st(p4)).score === 1380 && (await p4.textContent('#cmp-score')).startsWith('Süre 0:3'), `kurtarılan bölüm kayıtlı süreyle bir kez puan aldı (${(await st(p4)).score})`);
     await p4.reload(); await waitScreen(p4, 'home');
-    check((await st(p4)).score === 1380 && (await p4.textContent('#home-score')) === '1.380', 'yeniden açınca puan ikinci kez verilmedi; ana ekranda toplam puan');
-    await shot(p4, '41-ana-ekran-puan');
+    await p4.click('#scr-home [data-act="menu"]'); await sleep(200);
+    check((await st(p4)).score === 1380 && (await p4.textContent('#menu-score')) === '1.380 puan', 'yeniden açınca puan ikinci kez verilmedi; menüde toplam puan');
+    await shot(p4, '41-menu-puan');
+    await p4.evaluate(() => window.__kelimeAvi.back());
     // Baştan oynanan bölüm puan vermez
     await seedP({ level: 58, completed: 300, score: 1000, scored: 240, cur: { n: 58, found: ['KALEM', 'KALE', 'ELMA', 'MAL', 'KEL'], rev: [], order: [0, 1, 2, 3, 4], bonus: [], t: 0, h: 0 } });
     await p4.reload(); await waitScreen(p4, 'home');
@@ -632,7 +653,8 @@ async function finishComplete(page, expect) {
     await p4.click('#modal .close');
 
     console.log('Sıralama (çevrim dışı, ayar boş)');
-    await p4.click('#scr-home [data-act="rank"]'); await sleep(200);
+    await p4.click('#scr-home [data-act="menu"]'); await sleep(200);
+    await p4.click('[data-menu="rank"]'); await sleep(200);
     check(await p4.isVisible('#rank-soon') && /Sıralama yakında/.test(await p4.textContent('#rank-soon')), 'sıralama penceresi "Sıralama yakında" diyor');
     check((await p4.textContent('#rank-score')) === '1.000', 'sıralama penceresinde kendi puanın');
     const tryNick = async (v) => { await p4.fill('#nick-in', v); await p4.click('#nick-save'); await sleep(150); return (await p4.isVisible('#nick-err')) ? await p4.textContent('#nick-err') : ''; };

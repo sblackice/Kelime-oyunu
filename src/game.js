@@ -369,7 +369,6 @@
     shownGems = S.gems;
     updateGems(false);
     $('#home-count').textContent = String(S.completed);
-    $('#home-score').textContent = fmtNum(S.score);
     $('#home-ver').textContent = 'sürüm ' + VERSION;
     $('#btn-play').textContent = S.level <= LEVELS.length ? `BÖLÜM ${S.level}` : 'BAŞTAN OYNA';
     const loc = locOf(S.level);
@@ -432,13 +431,30 @@
   // Geçen süre S.cur.t'de (ms) tutulur; uygulama kapanıp açılınca kaldığı yerden devam eder.
   const fmtTime = (ms) => { const sec = Math.floor(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
   const Clock = (() => {
-    let last = Date.now(), lastSave = 0, shown = '', dirty = false;
+    let last = Date.now(), lastSave = 0, shown = '', dirty = false, shownBonus = '';
     const running = () => screen === 'game' && !completing && S.cur && L && S.cur.n === L.n &&
       $('#modal').hidden && !$('#ad-full') && !document.hidden && document.visibilityState !== 'hidden';
     function draw() {
       const el = $('#lvl-time');
       const txt = fmtTime((S.cur && S.cur.t) || 0);
       if (el && txt !== shown) { el.textContent = txt; shown = txt; }
+      drawBonus();
+    }
+    // Süre çerçevesinin rengi puan formülündeki süre bonusunu gösterir (yalnızca görünüm; süre hesabı değişmez):
+    // yeşil = tam bonus (t ≤ E), sarı = bonus azalıyor (E..3E), gri = bonus bitti.
+    const BONUS_TITLE = { full: 'Hızlı bitir, bonus puan kazan!', dec: 'Acele et, bonus puan azalıyor!', none: 'Süre bonusu bitti. Acele etme, keyfini çıkar!' };
+    function drawBonus() {
+      const pill = $('#time-pill');
+      if (!pill || !L) return;
+      const E = expectedMs(L.words.reduce((a, p) => a + chars(p.w).length, 0));
+      const t = (S.cur && S.cur.t) || 0;
+      const b = t <= E ? 'full' : t < 3 * E ? 'dec' : 'none';
+      if (b === shownBonus) return;
+      const changed = shownBonus !== '';
+      shownBonus = b;
+      pill.dataset.bonus = b;
+      pill.title = BONUS_TITLE[b];
+      if (changed) { pill.classList.remove('pulse'); void pill.offsetWidth; pill.classList.add('pulse'); }
     }
     function tick() {
       const now = Date.now();
@@ -460,7 +476,7 @@
       last = Date.now();
       if (document.hidden) flush();
     });
-    return { reset() { last = Date.now(); shown = ''; dirty = false; draw(); }, draw, tick, flush };
+    return { reset() { last = Date.now(); shown = ''; shownBonus = ''; dirty = false; draw(); }, draw, tick, flush };
   })();
 
   // Bölüm puanı (formül en üstteki sabitlerin yanında açıklandı)
@@ -1103,8 +1119,11 @@
 
   // ---------- pencereler ----------
   let modalResolve = null;
+  // Menüden açılan pencerelerde (ve onlardan geçilenlerde) Kapat / geri / Esc menüye döner.
+  let menuCtx = false, modalBack = null;
   function openModal(html, onBind) {
     const m = $('#modal');
+    modalBack = menuCtx ? menuModal : null;
     // Açık bir pencere varsa onu bekleyen akış takılı kalmasın
     if (modalResolve) { const prev = modalResolve; modalResolve = null; prev(); }
     m.innerHTML = `<div class="sheet">${html}</div>`;
@@ -1117,6 +1136,8 @@
     });
   }
   function closeModal(value) {
+    menuCtx = false;
+    modalBack = null;
     const m = $('#modal');
     m.hidden = true;
     m.innerHTML = '';
@@ -1124,7 +1145,37 @@
     modalResolve = null;
     if (r) r(value);
   }
+  // Oyuncunun kapatması (Kapat, geri tuşu, Esc, boşluğa dokunma): menüden gelindiyse menüye döner
+  function dismissModal() {
+    if (modalBack) modalBack();
+    else closeModal();
+  }
   const closeBtn = '<button class="close" data-close aria-label="Kapat"><svg aria-hidden="true"><use href="#i-close"/></svg></button>';
+
+  // ---------- menü ----------
+  const MENU_ITEMS = [
+    { id: 'shop', icon: 'i-shop', label: 'Mağaza', open: () => shopModal() },
+    { id: 'gems', icon: 'i-gem', label: 'Elmas kazan', open: () => gemsModal(false) },
+    { id: 'rank', icon: 'i-trophy', label: 'Sıralama', open: () => rankModal() },
+    { id: 'cards', icon: 'i-cards', label: 'Kartlarım', open: () => cardsModal() },
+    { id: 'settings', icon: 'i-gear', label: 'Ayarlar', open: () => settingsModal() },
+  ];
+  function menuModal() {
+    menuCtx = false;
+    const sub = { rank: `<small id="menu-score">${fmtNum(S.score)} puan</small>`, cards: `<small>${S.cards.length}/${LOCATIONS.length} kart</small>` };
+    const rows = MENU_ITEMS.map((it) => `<button class="menu-row" data-menu="${it.id}"><span class="mi"><svg aria-hidden="true"><use href="#${it.icon}"/></svg></span><b>${it.label}${sub[it.id] || ''}</b><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>`).join('');
+    return openModal(
+      `${closeBtn}<h2>Menü</h2><nav class="menu-list" aria-label="Menü">${rows}</nav>`,
+      (m) => m.querySelector('.menu-list').addEventListener('click', (e) => {
+        const r = e.target.closest('[data-menu]');
+        const it = r && MENU_ITEMS.find((x) => x.id === r.dataset.menu);
+        if (!it) return;
+        Sound.click();
+        menuCtx = true;
+        it.open();
+      })
+    );
+  }
 
   function giftModal() {
     Sound.gift();
@@ -1555,7 +1606,7 @@
        <div class="cards">${items}</div>`,
       (m) => m.addEventListener('click', (e) => {
         const c = e.target.closest('[data-card]');
-        if (c && !c.disabled) { const i = Number(c.dataset.card); closeModal(); cardModal(i, false).then(() => cardsModal()); }
+        if (c && !c.disabled) { const i = Number(c.dataset.card); const ctx = menuCtx; closeModal(); cardModal(i, false).then(() => { menuCtx = ctx; cardsModal(); }); }
       })
     );
   }
@@ -1603,11 +1654,12 @@
     document.addEventListener('click', (e) => {
       const t = e.target.closest('[data-act], [data-close]');
       if (!t) return;
-      if (t.hasAttribute('data-close')) { Sound.click(); closeModal(); return; }
+      if (t.hasAttribute('data-close')) { Sound.click(); dismissModal(); return; }
       const act = t.dataset.act;
       Sound.unlock();
       Sound.click();
-      if (act === 'settings') settingsModal();
+      if (act === 'menu') menuModal();
+      else if (act === 'settings') settingsModal();
       else if (act === 'cards') cardsModal();
       else if (act === 'map') mapModal();
       else if (act === 'gems') gemsModal(false);
@@ -1615,8 +1667,8 @@
       else if (act === 'rank') rankModal();
       else if (act === 'home') { completeRun++; showHome(); }
     });
-    $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && $('.close', e.currentTarget)) closeModal(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden && $('#modal .close')) closeModal(); });
+    $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal' && $('.close', e.currentTarget)) dismissModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#modal').hidden && $('#modal .close')) dismissModal(); });
     $('#btn-play').addEventListener('click', async () => {
       Sound.unlock();
       Sound.click();
@@ -1677,7 +1729,7 @@
   // false dönerse uygulama arka plana alınır (ana sayfadayken).
   function back() {
     if ($('#ad-full')) return true;
-    if (!$('#modal').hidden) { closeModal(); return true; }
+    if (!$('#modal').hidden) { dismissModal(); return true; }
     if (tutMode && tutMode !== 'first') { hideTutorial(); return true; }
     if (busy) return true;
     if (screen === 'game' || screen === 'complete' || screen === 'end') { completeRun++; showHome(); return true; }
