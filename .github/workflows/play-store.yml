@@ -141,7 +141,7 @@ jobs:
           NOTLAR: ${{ inputs.notlar }}
         run: |
           if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
-            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON yok; Google Play'e otomatik yüklenmedi. AAB'yi Artifacts'tan indirip elle yükle (docs/PLAY-STORE-YUKLEME.md bölüm 10)."
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON yok; Google Play'e otomatik yüklenmedi. AAB'yi Artifacts'tan indirip elle yükle (bölüm 9) ya da otomatik yüklemeyi kur (bölüm 10), docs/PLAY-STORE-YUKLEME.md."
             exit 0
           fi
           node tools/play-upload.mjs "$(ls kelime-avi-*.aab)" sblackice.studio.kelimeavi "$KANAL" completed "$NOTLAR"
