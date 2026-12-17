@@ -150,7 +150,8 @@ final class BillingBridge {
         }
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder().setProductList(list).build();
         try {
-            client.queryProductDetailsAsync(params, (result, detailsList) -> {
+            client.queryProductDetailsAsync(params, (result, queryResult) -> {
+                List<ProductDetails> detailsList = queryResult != null ? queryResult.getProductDetailsList() : null;
                 Map<String, ProductDetails> map = new LinkedHashMap<>();
                 if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && detailsList != null) {
                     for (String id : PRODUCT_IDS) {
