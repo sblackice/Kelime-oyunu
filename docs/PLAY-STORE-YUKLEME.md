@@ -223,3 +223,35 @@ Oyundaki mağaza, elmas paketlerini Google Play üzerinden satar. Kod hazır; ü
 - Satın alma sırasında uygulama kapanırsa, elmaslar oyun bir sonraki açıldığında eklenir.
 - **Bilinen sınırlama:** Satın almalar bir sunucuda doğrulanmıyor (oyunun sunucusu yok). Elmaslar telefonda saklanır; çok ısrarcı bir hileci bunu atlatabilir. Küçük bir oyun için kabul edilebilir bir risktir.
 - Para iadesi yapılırsa verilen elmaslar oyundan geri alınmaz.
+
+## 10. Otomatik yükleme (bir kez kurulur, sonra tek tıkla güncelleme)
+
+Bunu bir kez yaparsan her yeni sürüm, GitHub'da tek düğmeyle Google Play'e kendiliğinden gider.
+
+**A. Google Cloud'da "hizmet hesabı" (robot kullanıcı) oluştur**
+1. https://console.cloud.google.com adresine gir (Play Console'daki Google hesabınla).
+2. Üstten bir proje seç ya da **Yeni proje** oluştur (adı: kelime-avi).
+3. Arama kutusuna **Google Play Android Developer API** yaz → aç → **Etkinleştir**.
+4. Sol menü: **IAM ve Yönetici → Hizmet hesapları → + Hizmet hesabı oluştur**. Ad: `play-yukleyici` → **Bitti** (rol verme).
+5. Oluşan hesaba tıkla → **Anahtarlar** sekmesi → **Anahtar ekle → Yeni anahtar oluştur → JSON** → bir `.json` dosyası iner.
+   ⚠️ Bu dosya bir paroladır. Kimseyle paylaşma, sohbete yapıştırma.
+6. Hizmet hesabının e-posta adresini kopyala (…@….iam.gserviceaccount.com).
+
+**B. Play Console'da robota izin ver**
+1. Play Console → **Kullanıcılar ve izinler → Yeni kullanıcı davet et**.
+2. E-posta: az önce kopyaladığın adres.
+3. **Uygulama izinleri → Uygulama ekle → Kelime Avı** → **Sürümler** altındaki izinleri (sürümleri test kanallarına/üretime yayınlama) işaretle → **Kullanıcı davet et**.
+
+**C. GitHub'a anahtarı ekle**
+1. GitHub → Kelime-oyunu deposu → **Settings → Secrets and variables → Actions → New repository secret**.
+2. Name: `PLAY_SERVICE_ACCOUNT_JSON`  Secret: `.json` dosyasının **tamamını** (Not Defteri ile açıp) yapıştır → **Add secret**.
+3. Bilgisayardaki `.json` dosyasını güvenli bir yere taşı ya da sil.
+
+**D. Güncellemeyi gönder**
+GitHub → **Actions → Google Play paketi (AAB) → Run workflow** → Kanal: `alpha` (kapalı test) → **Run workflow**.
+Yeşil tik gelince güncelleme Play'e gitmiştir; Google incelemesi genelde birkaç saat–birkaç gün sürer.
+
+Notlar:
+- `alpha` = Play Console'daki varsayılan **Kapalı test** kanalı. Kendi adını verdiğin bir kapalı test kanalı kullanıyorsan bu çalışmayabilir; o zaman AAB'yi elle yükle (bölüm 9).
+- Hata "bulunamadı" derse: Play Console'daki uygulamanın paket adı `sblackice.studio.kelimeavi` değildir. Paket adı sonradan değiştirilemez.
+- Kanal `yok` seçilirse sadece AAB üretilir, Play'e gönderilmez.

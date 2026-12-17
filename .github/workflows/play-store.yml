@@ -9,10 +9,21 @@ name: Google Play paketi (AAB)
 #   PLAY_UPLOAD_KEYSTORE_PASSWORD anahtar deposu parolası
 #   PLAY_UPLOAD_KEY_ALIAS         anahtar takma adı (ör. upload)
 #   PLAY_UPLOAD_KEY_PASSWORD      anahtar parolası
+#   PLAY_SERVICE_ACCOUNT_JSON     (isteğe bağlı) Google Play'e otomatik yükleme için hizmet hesabı anahtarı
 # Gizli bilgiler günlüklere yazılmaz; GitHub onları *** olarak gizler.
 
 on:
   workflow_dispatch:
+    inputs:
+      kanal:
+        description: "Google Play'e otomatik yükle (PLAY_SERVICE_ACCOUNT_JSON gizli bilgisi gerekir). yok = sadece AAB üret"
+        type: choice
+        default: alpha
+        options: [alpha, internal, beta, production, yok]
+      notlar:
+        description: "Bu sürümde neler yeni (Türkçe, en çok 500 harf)"
+        type: string
+        default: "Süre ve puan sistemi, sıralama, elmas mağazası, menü düğmesi ve hata düzeltmeleri."
 
 permissions:
   contents: read
@@ -121,3 +132,17 @@ jobs:
           name: google-play-aab
           path: kelime-avi-*.aab
           retention-days: 30
+
+      - name: Google Play'e yükle
+        if: inputs.kanal != 'yok'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          KANAL: ${{ inputs.kanal }}
+          NOTLAR: ${{ inputs.notlar }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON yok; Google Play'e otomatik yüklenmedi. AAB'yi Artifacts'tan indirip elle yükle (docs/PLAY-STORE-YUKLEME.md bölüm 10)."
+            exit 0
+          fi
+          node tools/play-upload.mjs "$(ls kelime-avi-*.aab)" sblackice.studio.kelimeavi "$KANAL" completed "$NOTLAR"
+          echo "### Google Play'e yüklendi: $KANAL kanalı" >> "$GITHUB_STEP_SUMMARY"
