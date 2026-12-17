@@ -180,6 +180,17 @@ Google'ın resmî sayfasına göre, **13 Kasım 2023'ten sonra açılan kişisel
    - Hazır olduğunda birlikte yaparız.
 3. **Avrupa izin mesajı:** AdMob → **Gizlilik ve mesajlaşma** → Avrupa düzenlemeleri mesajını oluştur ve yayınla. Oyundaki kod bu pencereyi kendiliğinden gösterir.
 
+## 9. Yeni sürüm (güncelleme) yükleme
+
+1. GitHub → **Actions** → **Google Play paketi (AAB)** → **Run workflow**. Bitince sayfanın altından **google-play-aab** dosyasını indir, ZIP'ten `.aab` dosyasını çıkar.
+2. Play Console → uygulaman → **Test → Kapalı test** → kanalını aç → **Yeni sürüm oluştur**.
+3. `.aab` dosyasını sürükle. Sürüm kodu her derlemede kendiliğinden artar (1004, 1005 …); Play daha küçük ya da aynı kodu kabul etmez.
+4. Sürüm notu yaz (ör. "Menü, süre ve puan, sıralama, elmas mağazası eklendi") → **İleri** → **Kaydet** → **İncelemeye gönder**.
+5. Test kullanıcıları güncellemeyi Play Store'dan alır; telefondaki ilerlemeleri silinmez.
+
+**Uygulamanın istediği izinler** (Play Console bunları paketin içinden kendisi okur; senin ayrıca bir şey eklemen gerekmez):
+`INTERNET` ve `ACCESS_NETWORK_STATE` (reklam ve sıralama), `com.google.android.gms.permission.AD_ID` (reklam kütüphanesi ekler), `com.android.vending.BILLING` (satın alma kütüphanesi ekler). Konum, kamera, rehber gibi hassas izin **yok**.
+
 ## Uygulama içi ürünler (elmas paketleri)
 
 Oyundaki mağaza, elmas paketlerini Google Play üzerinden satar. Kod hazır; ürünleri Play Console'da senin oluşturman gerekir.
